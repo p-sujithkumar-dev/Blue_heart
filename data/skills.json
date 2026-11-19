@@ -1,0 +1,67 @@
+{
+  "meters": [
+    {
+      "name": "HTML & CSS",
+      "level": 90
+    },
+    {
+      "name": "JavaScript",
+      "level": 75
+    },
+    {
+      "name": "React",
+      "level": 70
+    },
+    {
+      "name": "Node.js / Express",
+      "level": 65
+    }
+  ],
+  "groups": [
+    {
+      "title": "Frontend",
+      "description": "Building responsive, accessible interfaces.",
+      "icon": "fa-solid fa-code",
+      "items": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React",
+        "MUI"
+      ]
+    },
+    {
+      "title": "Backend",
+      "description": "Creating APIs and server-side functionality.",
+      "icon": "fa-solid fa-server",
+      "items": [
+        "Node.js",
+        "Express.js",
+        "REST APIs"
+      ]
+    },
+    {
+      "title": "Database",
+      "description": "Working with structured and document databases.",
+      "icon": "fa-solid fa-database",
+      "items": [
+        "MongoDB",
+        "PostgreSQL",
+        "MySQL"
+      ]
+    },
+    {
+      "title": "Workflow & people",
+      "description": "Working well with tools and teams.",
+      "icon": "fa-solid fa-screwdriver-wrench",
+      "items": [
+        "Git",
+        "GitHub",
+        "Canva",
+        "MS Office",
+        "Communication",
+        "Leadership"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "enabled": true,
+  "items": [
+    {
+      "label": "HTML5",
+      "icon": "fa-brands fa-html5"
+    },
+    {
+      "label": "CSS3",
+      "icon": "fa-brands fa-css3-alt"
+    },
+    {
+      "label": "JAVASCRIPT",
+      "icon": "fa-brands fa-js"
+    },
+    {
+      "label": "REACT",
+      "icon": "fa-brands fa-react"
+    },
+    {
+      "label": "NODE.JS",
+      "icon": "fa-brands fa-node-js"
+    },
+    {
+      "label": "MONGODB",
+      "icon": "fa-solid fa-leaf"
+    },
+    {
+      "label": "POSTGRESQL",
+      "icon": "fa-solid fa-database"
+    },
+    {
+      "label": "GIT & GITHUB",
+      "icon": "fa-brands fa-github"
+    }
+  ]
+}

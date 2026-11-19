@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "enabled": true,
+      "title": "Book Chapter Publication",
+      "description": "Co-authored “Benefits and Challenges of Artificial Intelligence in Education” in Shaping Tomorrow: The Impact of Artificial Intelligence.",
+      "publisher": "DR. BGR PUBLICATIONS",
+      "year": "2026",
+      "url": "https://drbgrpublications.in/isbn-shaping-tomorrow-the-impact-of-artificial-intelligence/",
+      "featured": true,
+      "image": "asset/image/achievement_thumbnails/Book_Publication.jpg"
+    },
+    {
+      "enabled": true,
+      "title": "Himalayan Adventure Camp",
+      "description": "Successfully completed an Adventure Camp in the Himalayas, gaining practical experience in rock climbing, rappelling, trekking, camping, jungle craft, survival skills, and leadership. Completed a 65-kilometre trek and attained an altitude of 9,500 feet.",
+      "publisher": "Atal Bihari Vajpayee Institute of Mountaineering and Allied Sports",
+      "year": "2025",
+      "url": "/asset/Certificates/Adventure_Camp.pdf",
+      "featured": true,
+      "image": "asset/image/achievement_thumbnails/Adventure_Camp.jpg"
+    }
+  ]
+}

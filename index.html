@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sujithkumar P is a B.Sc. Computer Science student and MERN stack developer interested in full-stack development, UI/UX design, and practical technology projects." />
+    <title>Sujithkumar P | Blue Heart Portfolio</title>
+
+    <!-- Website Favicon -->
+    <link rel="icon" type="image/png" href="asset/image/logos/logo.png" />
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <meta name="theme-color" content="#080b12" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="Style/Style.css" />
+  </head>
+  <body>
+    <div class="page-loader" id="pageLoader" role="status" aria-label="Loading portfolio">
+      <div class="loader-heart-wrap">
+        <img class="loader-heart" src="asset/image/others/blue-heart.png" alt="" />
+      </div>
+      <div class="loader-progress"><span id="loaderProgress"></span></div>
+      <p>INITIALIZING PORTFOLIO</p>
+      <span class="loader-percent" id="loaderPercent">0%</span>
+    </div>
+    <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Blue Heart home">
+        <img class="brand-heart" src="asset/image/others/blue-heart.png" alt="" />
+        <span>Blue <b>Heart.</b></span>
+      </a>
+      <button
+        class="menu-toggle"
+        id="menuToggle"
+        aria-label="Toggle navigation"
+        aria-controls="navMenu"
+        aria-expanded="false"
+      >
+        ☰
+      </button>
+      <nav id="navMenu">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#journey" class="nav-link">Education</a>
+        <a href="#experience" class="nav-link">Experience</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+      <a class="top-cta" href="#contact"><i class="fa-regular fa-paper-plane"></i> Let’s Connect</a>
+    </header>
+
+    <main>
+      <section class="hero section-wrap" id="home">
+        <div class="hero-copy reveal">
+          <div class="availability" data-availability>
+            <span class="pulse"></span> OPEN TO OPPORTUNITIES
+          </div>
+          <p class="eyebrow">HELLO, I’M</p>
+          <h1>
+            <span class="name-line" data-json="profile.name">Sujithkumar P</span><br /><span class="role-line"
+              ><span id="typedRole">Full Stack Developer</span
+              ><span class="typing-caret">|</span></span
+            >
+          </h1>
+          <p class="hero-description" data-json="home.description">
+            A passionate developer who turns ideas into impactful digital solutions.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#projects"
+              >Explore My Work <span>→</span></a
+            >
+            <a
+              class="button button-ghost"
+              href="asset/others/resume.pdf"
+              download="Sujithkumar-Resume.pdf"
+              >View Resume <span>↓</span></a
+            >
+          </div>
+          <div class="hero-socials">
+            <a href="https://www.linkedin.com/in/p-sujithkumar-dev/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://github.com/p-sujithkumar-dev" target="_blank" rel="noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+          </div>
+          <div class="hero-meta">
+            <div><strong>Full-stack</strong><span>Developer journey</span></div>
+            <div class="meta-divider"></div>
+            <div>
+              <strong>Learn. Think. Create. Innovate.</strong
+              ><span>Always improving</span>
+            </div>
+            
+          </div>
+        </div>
+        <div class="hero-visual reveal">
+          <div class="heart-backdrop" aria-hidden="true"></div>
+          <div class="orbit orbit-a"></div>
+          <div class="orbit orbit-b"></div>
+          <div class="profile-identity">
+            <div class="photo-frame">
+              <img
+                src="asset/image/profile/profile.jpg"
+                alt="Sujithkumar P profile portrait"
+                class="profile-photo"
+              />
+              <span class="photo-corner photo-corner-tl"></span>
+              <span class="photo-corner photo-corner-br"></span>
+            </div>
+            <div class="profile-details">
+              <div class="profile-details-copy">
+                <h2><img class="profile-name-heart" src="asset/image/others/blue-heart.png" alt="" />Sujithkumar P</h2>
+                <p>Computer Science Student <span class="profile-dot">•</span> Developer</p>
+              </div>
+              <span class="profile-card-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+            </div>
+          </div>
+          <div class="float-card float-code">
+            <span class="code-symbol">{ }</span>
+            <div><strong>Code</strong><small>with purpose</small></div>
+          </div>
+          <div class="float-card float-stack">
+            <span class="stack-icon">✳</span>
+            <div><strong>MERN</strong><small>stack learner</small></div>
+          </div>
+          <span class="decor decor-cross">＋</span
+          ><span class="decor decor-star">✳</span>
+        </div>
+      </section>
+
+      <section class="ticker" aria-label="Technologies">
+        <div class="ticker-track">
+          <div class="ticker-group">
+            <span><i class="fa-brands fa-html5" aria-hidden="true"></i> HTML5</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-brands fa-css3-alt" aria-hidden="true"></i> CSS3</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-brands fa-js" aria-hidden="true"></i> JAVASCRIPT</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-brands fa-react" aria-hidden="true"></i> REACT</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-brands fa-node-js" aria-hidden="true"></i> NODE.JS</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-solid fa-leaf" aria-hidden="true"></i> MONGODB</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-solid fa-database" aria-hidden="true"></i> POSTGRESQL</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-brands fa-github" aria-hidden="true"></i> GIT & GITHUB</span><i class="ticker-separator" aria-hidden="true">✦</i>
+          </div>
+          <div class="ticker-group" aria-hidden="true">
+            <span><i class="fa-brands fa-html5" aria-hidden="true"></i> HTML5</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-brands fa-css3-alt" aria-hidden="true"></i> CSS3</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-brands fa-js" aria-hidden="true"></i> JAVASCRIPT</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-brands fa-react" aria-hidden="true"></i> REACT</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-brands fa-node-js" aria-hidden="true"></i> NODE.JS</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-solid fa-leaf" aria-hidden="true"></i> MONGODB</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-solid fa-database" aria-hidden="true"></i> POSTGRESQL</span><i class="ticker-separator" aria-hidden="true">✦</i><span><i class="fa-brands fa-github" aria-hidden="true"></i> GIT & GITHUB</span><i class="ticker-separator" aria-hidden="true">✦</i>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-wrap section-block" id="about">
+        <div class="section-heading reveal">
+          <p class="eyebrow">01 / ABOUT ME</p>
+          <h2>A little about <span class="gradient-text">my journey.</span></h2>
+        </div>
+        <div class="about-grid">
+          <div class="about-intro reveal">
+            <span class="quote-mark">“</span>
+            <p data-json="about.description">I’m an aspiring web developer who loves learning how technology can solve everyday problems. I focus on writing clear code, creating intuitive interfaces, and continuously improving my craft.</p>
+          </div>
+          <div class="about-details reveal" data-about-highlights>
+            <div class="detail-row">
+              <span>01</span>
+              <div>
+                <strong>Curious by nature</strong>
+                <p>
+                  I enjoy exploring new tools and understanding how things work.
+                </p>
+              </div>
+            </div>
+            <div class="detail-row">
+              <span>02</span>
+              <div>
+                <strong>Focused on growth</strong>
+                <p>
+                  Every project is a chance to learn, experiment, and improve.
+                </p>
+              </div>
+            </div>
+            <div class="detail-row">
+              <span>03</span>
+              <div>
+                <strong>Team-minded</strong>
+                <p>
+                  I value communication, collaboration, and thoughtful
+                  problem-solving.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-wrap section-block" id="skills">
+        <div class="section-heading reveal">
+          <p class="eyebrow">02 / MY TOOLKIT</p>
+          <h2>Skills I’m building <span class="gradient-text">with.</span></h2>
+          <p class="section-subtitle">
+            A growing toolkit for creating useful, reliable digital products.
+          </p>
+          <br />
+          <div class="skill-meter-grid reveal" data-skill-meters>
+            <div class="skill-meter">
+              <div><span>HTML & CSS</span><b>90%</b></div>
+              <div class="meter-track"><span data-level="90"></span></div>
+            </div>
+            <div class="skill-meter">
+              <div><span>JavaScript</span><b>75%</b></div>
+              <div class="meter-track"><span data-level="75"></span></div>
+            </div>
+            <div class="skill-meter">
+              <div><span>React</span><b>70%</b></div>
+              <div class="meter-track"><span data-level="70"></span></div>
+            </div>
+            <div class="skill-meter">
+              <div><span>Node.js / Express</span><b>65%</b></div>
+              <div class="meter-track"><span data-level="65"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="skills-grid" data-skill-groups>
+          <article class="skill-card reveal">
+            <span class="skill-number">01</span>
+            <div class="skill-icon"><i class="fa-solid fa-code" aria-hidden="true"></i></div>
+            <h3>Frontend</h3>
+            <p>Building responsive, accessible interfaces.</p>
+            <div class="tags">
+              <span>HTML</span><span>CSS</span><span>JavaScript</span
+              ><span>React</span><span>MUI</span>
+            </div>
+          </article>
+          <article class="skill-card reveal">
+            <span class="skill-number">02</span>
+            <div class="skill-icon"><i class="fa-solid fa-server" aria-hidden="true"></i></div>
+            <h3>Backend</h3>
+            <p>Creating APIs and server-side functionality.</p>
+            <div class="tags"><span>Node.js</span><span>Express</span></div>
+          </article>
+          <article class="skill-card reveal">
+            <span class="skill-number">03</span>
+            <div class="skill-icon"><i class="fa-solid fa-database" aria-hidden="true"></i></div>
+            <h3>Databases</h3>
+            <p>Organizing data for useful applications.</p>
+            <div class="tags"><span>MongoDB</span><span>PostgreSQL</span></div>
+          </article>
+          <article class="skill-card reveal">
+            <span class="skill-number">04</span>
+            <div class="skill-icon"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i></div>
+            <h3>Workflow & people</h3>
+            <p>Working well with tools and teams.</p>
+            <div class="tags">
+              <span>Git</span><span>GitHub</span><span>Canva</span
+              ><span>MS Office</span><span>Communication</span
+              ><span>Leadership</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-wrap section-block" id="projects">
+        <div class="section-heading reveal">
+          <p class="eyebrow">03 / SELECTED WORK</p>
+          <h2>Projects with <span class="gradient-text">purpose.</span></h2>
+          <p class="section-subtitle">
+            A featured project from my development journey.
+          </p>
+        </div>
+        <div data-project-list><article class="project-card reveal">
+          <div class="project-art">
+            <div class="mock-window">
+              <div class="mock-bar">
+                <i></i><i></i><i></i><span>empqr.app</span>
+              </div>
+              <div class="mock-content">
+                <div class="mock-logo">E<span>Q</span></div>
+                <div class="mock-lines"><b></b><b></b><b></b></div>
+                <div class="mock-qr"><span>▦</span></div>
+                <div class="mock-button"></div>
+              </div>
+            </div>
+            <span class="art-label">DIGITAL IDENTITY / 001</span>
+          </div>
+          <div class="project-info">
+            <div class="project-status">
+              <span class="pulse"></span> FEATURED PROJECT
+            </div>
+            <h3>EmpQR</h3>
+            <p>
+              A QR-based employee profile and digital ID card concept designed
+              to make professional information easy to access and share.
+            </p>
+            <div class="tags">
+              <span>MERN Stack</span><span>QR Profile</span
+              ><span>Digital ID</span>
+            </div>
+            <div class="project-actions">
+              <a href="#contact" class="text-link"
+                >Discuss this project <span>↗</span></a
+              ><span class="project-index">PROJECT 01</span>
+            </div>
+          </div>
+        </article></div>
+        <p class="project-note" data-project-note>
+          More projects can be added here as you complete them.
+        </p>
+        <a class="button button-ghost projects-more" href="pages/Project.html">View All Projects <span>↗</span></a>
+      </section>
+
+      <section class="section-wrap section-block" id="github">
+        <div class="section-heading reveal">
+          <p class="eyebrow">04 / OPEN SOURCE</p>
+          <h2>Things I’ve <span class="gradient-text">been building.</span></h2>
+          <p class="section-subtitle">
+            A live snapshot of public repositories from GitHub.
+          </p>
+        </div>
+        <div class="github-toolbar reveal">
+          <div>
+            <span class="github-orb"><i class="fa-brands fa-github"></i></span>
+            <div>
+              <strong>GitHub repositories</strong
+              ><small id="githubStatus"
+                >Set your GitHub username in script.js to connect.</small
+              >
+            </div>
+          </div>
+          <a
+            class="text-link"
+            id="githubProfileLink"
+            href="https://github.com/p-sujithkumar-dev"
+            target="_blank"
+            rel="noreferrer"
+            >Visit GitHub ↗</a
+          >
+        </div>
+        <div class="repo-grid" id="repoGrid">
+          <article class="repo-card repo-placeholder">
+            <span class="repo-language-dot"></span>
+            <h3>Your repositories will appear here</h3>
+            <p>
+              Connect your GitHub username in script.js to load public
+              repositories automatically.
+            </p>
+            <span class="repo-meta">PUBLIC REPOSITORIES · LIVE API</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-wrap section-block" id="journey">
+        <div class="section-heading reveal">
+          <p class="eyebrow">05 / THE JOURNEY</p>
+          <h2>
+            Learning, one step <span class="gradient-text">at a time.</span>
+          </h2>
+          <p class="section-subtitle">
+            Education and certifications from my learning journey.
+          </p>
+        </div>
+        <div class="journey-grid">
+          <div class="journey-column reveal">
+            <h3 class="column-title"><span><i class="fa-solid fa-graduation-cap"></i></span> Education</h3>
+            <div class="timeline" data-education-list>
+              <article class="timeline-item">
+                <span class="timeline-dot"></span
+                ><small>EXPECTED JUNE 2027</small>
+                <h4>B.Sc. Computer Science</h4>
+                <p>Arul Anandar College · Madurai, Tamil Nadu</p>
+              </article>
+              <article class="timeline-item">
+                <span class="timeline-dot"></span><small>PASSED MAY 2024</small>
+                <h4>Higher Secondary Education (Class XII)</h4>
+                <p>
+                  Government Kallar Higher Secondary School · Madurai, Tamil
+                  Nadu
+                </p>
+              </article>
+            </div>
+          </div>
+          <div class="journey-column reveal">
+            <h3 class="column-title"><span><i class="fa-solid fa-award"></i></span> Certifications</h3>
+            <div class="cert-list" data-featured-certificates>
+              <a class="cert-card cert-link" href="asset/Certificates/Certificate_1.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open MERN Full Stack Development certificate PDF">
+                <span class="cert-icon">✧</span>
+                <div>
+                  <h4>MERN Full Stack Development</h4>
+                  <p>XYLOINC Technologies Pvt. Ltd.</p>
+                  <small>2026 · CLICK TO VIEW ↗</small>
+                </div>
+              </a>
+              <a class="cert-card cert-link" href="asset/Certificates/Certificate_2.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open MongoDB Basics for Students certificate PDF">
+                <span class="cert-icon">✧</span>
+                <div>
+                  <h4>MongoDB Basics for Students</h4>
+                  <p>MongoDB</p>
+                  <small>2025 · CLICK TO VIEW ↗</small>
+                </div>
+              </a>
+              <a class="cert-card cert-link" href="asset/Certificates/Certificate_7.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open English Typewriting Higher Grade certificate PDF">
+                <span class="cert-icon">✧</span>
+                <div>
+                  <h4>English Typewriting – Higher Grade</h4>
+                  <p>Typewriting Certification</p>
+                  <small>CLICK TO VIEW ↗</small>
+                </div>
+              </a>
+            </div>
+            <a class="button button-ghost" href="pages/Certificate.html" style="margin-top:16px">View All Certificates <span>↗</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-wrap section-block" id="experience">
+        <div class="section-heading reveal">
+          <p class="eyebrow">06 / EXPERIENCE & RECOGNITION</p>
+          <h2>Learning through <span class="gradient-text">real experience.</span></h2>
+          <p class="section-subtitle">Practical industry exposure and a contribution to an AI-focused publication.</p>
+        </div>
+        <div class="journey-grid">
+          <div class="journey-column reveal" data-internship-section>
+            <h3 class="column-title"><span><i class="fa-regular fa-building"></i></span> Internship</h3>
+            <div class="cert-list experience-list" data-internship-list></div>
+            <a class="button button-ghost experience-more" href="pages/Internship.html">View All Internships <span>↗</span></a>
+          </div>
+          <div class="journey-column reveal" data-achievement-section>
+            <h3 class="column-title"><span><i class="fa-solid fa-arrow-trend-up"></i></span> Achievement</h3>
+            <div class="cert-list experience-list" data-achievement-list></div>
+            <a class="button button-ghost experience-more" href="pages/Achievement.html">View All Achievements <span>↗</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact-section" id="contact">
+        <div class="section-wrap contact-inner reveal">
+          <p class="eyebrow">07 / CONTACT</p>
+          <h2>
+           Imagine It. Design It. <br /><span class="gradient-text"
+              >Let’s Build It.</span
+            >
+          </h2>
+          <p data-json="contact.description">Let's transform creative ideas into innovative digital solutions.</p>
+          <div class="contact-actions">
+            <a
+              class="button button-primary"
+              href="mailto:sujithkumarp21v@gmail.com"
+              ><i class="fa-regular fa-envelope" aria-hidden="true"></i><span class="contact-label">Email me</span><span class="contact-arrow">↗</span></a
+            ><a
+              class="button button-ghost"
+              href="https://www.linkedin.com/in/p-sujithkumar-dev/"
+              id="linkedinLink"
+              target="_blank"
+              rel="noreferrer"
+              ><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i><span class="contact-label">LinkedIn profile</span><span class="contact-arrow">↗</span></a
+            >
+          </div>
+          <div class="contact-foot">
+            <span>YOUR NEXT COLLABORATOR?</span>
+            <span>LET’S MAKE SOMETHING GREAT.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer section-wrap">
+      <a class="brand" href="#home" aria-label="Blue Heart home">
+        <img class="brand-heart" src="asset/image/others/blue-heart.png" alt="" />
+        <span>Blue <b>Heart</b></span>
+      </a><span>© 2026 Sujithkumar P. All rights reserved.</span
+      ><a href="#home" class="back-top">BACK TO TOP ↑</a>
+    </footer>
+    <script src="Scripts/Script.js"></script>
+  </body>
+</html>

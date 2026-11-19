@@ -1,0 +1,41 @@
+{
+  "items": [
+    {
+      "title": "EmpQR",
+      "description": "A QR-based employee profile and digital ID card concept designed to make professional information easy to access and share.",
+      "technologies": [
+        "QR Profile",
+        "Digital ID"
+      ],
+      "image": "asset/image/project_profile/Pro_01.jpg",
+      "link": "#contact",
+      "linkText": "Discuss this project",
+      "status": "FEATURED PROJECT",
+      "index": "PROJECT 01",
+      "featured": true,
+      "artLabel": "DIGITAL IDENTITY / 001"
+    },
+    {
+      "title": "ClassOrbit",
+      "description": "A comprehensive academic management platform designed to streamline institutional operations, manage student accounts, coordinate departments, organize class schedules, and centralize academic activities through a unified digital system.",
+      "technologies": [
+        "React.js",
+        "Node.js",
+        "Express.js",
+        "MySQL",
+        "Sequelize ORM",
+        "Material UI",
+        "REST API",
+        "Role-Based Access Control"
+      ],
+      "image": "asset/image/project_profile/Pro_02.jpg",
+      "link": "#contact",
+      "linkText": "Explore this project",
+      "status": "FEATURED PROJECT",
+      "index": "PROJECT 02",
+      "featured": true,
+      "artLabel": "ACADEMIC MANAGEMENT / 002"
+    }
+  ],
+  "note": "More projects can be added here as you complete them."
+}

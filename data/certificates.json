@@ -1,0 +1,48 @@
+{
+  "featured": [
+    {
+      "title": "MERN Full Stack Development",
+      "issuer": "XYLOINC Technologies Pvt. Ltd.",
+      "file": "Certificate_1.pdf",
+      "year": "2026",
+      "image": "asset/image/certificate_thumbnails/Certificate_1.jpg"
+    },
+    {
+      "title": "English Typewriting – Higher Grade",
+      "issuer": "Typewriting Certification",
+      "file": "Certificate_7.pdf",
+      "year": "2022",
+      "image": "asset/image/certificate_thumbnails/Certificate_7.jpg"
+    },
+    {
+      "title": "MongoDB Basics for Students",
+      "issuer": "MongoDB",
+      "file": "Certificate_2.pdf",
+      "year": "2025",
+      "image": "asset/image/certificate_thumbnails/Certificate_2.jpg"
+    }
+  ],
+  "additional": [
+    {
+      "title": "English Typewriting – Junior Grade",
+      "issuer": "Typewriting Certification",
+      "file": "Certificate_6.pdf",
+      "year": "2021",
+      "image": "asset/image/certificate_thumbnails/Certificate_6.jpg"
+    },
+    {
+      "title": "MongoDB Schema Design Patterns and Anti-patterns",
+      "issuer": "MongoDB",
+      "file": "Certificate_4.pdf",
+      "year": "2025",
+      "image": "asset/image/certificate_thumbnails/Certificate_4.jpg"
+    },
+    {
+      "title": "From Relational Model (SQL) to MongoDB’s Document Model",
+      "issuer": "MongoDB",
+      "file": "Certificate_3.pdf",
+      "year": "2025",
+      "image": "asset/image/certificate_thumbnails/Certificate_3.jpg"
+    }
+  ]
+}

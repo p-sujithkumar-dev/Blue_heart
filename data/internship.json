@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "enabled": true,
+      "title": "Production Trainee Intern",
+      "company": "ILJIN Electronics Pvt. Ltd.",
+      "duration": "MAY 2026 – JUNE 2026",
+      "description": "Gained industry exposure through a production trainee internship.",
+      "certificate": "Certificate_5.pdf",
+      "featured": true,
+      "image": "asset/image/internship_thumbnails/internship_1.jpg"
+    }
+  ]
+}

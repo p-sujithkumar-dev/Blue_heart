@@ -89,17 +89,27 @@ function safeArray(value) {
 function resolveCertificatePath(file) {
     if (!file) return '#';
 
-    const value = String(file);
+    const value = String(file).trim();
 
+    // External URLs
     if (/^(https?:|mailto:|#|data:|blob:)/i.test(value)) {
         return value;
     }
 
+    // Already has a complete asset path
+    if (value.startsWith('asset/')) {
+        return sitePath(value);
+    }
+
+    // Certificate base folder
     const base =
         portfolioData.paths?.certificates ||
         'asset/Certificates/';
 
-    return sitePath(base) + encodeURIComponent(value);
+    const cleanBase = base.replace(/^\/+|\/+$/g, '');
+    const cleanFile = value.replace(/^\/+/, '');
+
+    return sitePath(`${cleanBase}/${cleanFile}`);
 }
 
 

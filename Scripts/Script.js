@@ -481,25 +481,15 @@ function initializePersonalDetails() {
 
     if (email) {
         $$('a[href^="mailto:"]').forEach(element => {
-            const currentUrl = new URL(element.href);
+            const currentHref = element.getAttribute('href') || '';
 
-            const subject = currentUrl.searchParams.get('subject');
-            const body = currentUrl.searchParams.get('body');
+            const query = currentHref.includes('?')
+                ? currentHref.substring(currentHref.indexOf('?'))
+                : '';
 
-            const mailto = new URL(`mailto:${email}`);
-
-            if (subject) {
-                mailto.searchParams.set('subject', subject);
-            }
-
-            if (body) {
-                mailto.searchParams.set('body', body);
-            }
-
-            element.href = mailto.href;
+            element.href = `mailto:${email}${query}`;
         });
     }
-
     setLink(
         '#linkedinLink, #footerLinkedin, a[aria-label="LinkedIn"]',
         d.contact?.linkedinUrl

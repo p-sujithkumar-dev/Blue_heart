@@ -35,7 +35,25 @@
       "index": "PROJECT 02",
       "featured": true,
       "artLabel": "ACADEMIC MANAGEMENT / 002"
-    }
+    },{
+  "title": "Syndro",
+  "description": "A real-time file-sharing platform that allows users to securely upload, share, and download files between multiple devices through a shared room over the internet.",
+  "technologies": [
+    "React.js",
+    "Node.js",
+    "Express.js",
+    "MongoDB",
+    "Socket.IO",
+    "Multer"
+  ],
+  "image": "asset/image/project_profile/Pro_02.jpg",
+  "link": "https://p-sujithkumar-dev.github.io/ShareRoom/",
+  "linkText": "View Live Project",
+  "status": "FEATURED PROJECT",
+  "index": "PROJECT 02",
+  "featured": true,
+  "artLabel": "REAL-TIME FILE SHARING / 002"
+}
   ],
   "note": "More projects can be added here as you complete them."
 }

@@ -480,10 +480,24 @@ function initializePersonalDetails() {
     const email = d.contact?.email || '';
 
     if (email) {
-        setLink(
-            'a[href^="mailto:"]',
-            `mailto:${email}`
-        );
+        $$('a[href^="mailto:"]').forEach(element => {
+            const currentUrl = new URL(element.href);
+
+            const subject = currentUrl.searchParams.get('subject');
+            const body = currentUrl.searchParams.get('body');
+
+            const mailto = new URL(`mailto:${email}`);
+
+            if (subject) {
+                mailto.searchParams.set('subject', subject);
+            }
+
+            if (body) {
+                mailto.searchParams.set('body', body);
+            }
+
+            element.href = mailto.href;
+        });
     }
 
     setLink(

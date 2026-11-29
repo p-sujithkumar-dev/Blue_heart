@@ -167,17 +167,56 @@
 .contact-actions .button{gap:10px}.contact-actions .button>i{font-size:17px;line-height:1}.contact-actions .contact-arrow{font-size:12px;margin-left:2px}
 @media(max-width:720px){.contact-actions{gap:14px}.contact-actions .button{width:52px;height:52px;min-width:52px;padding:0;border-radius:50%;gap:0;font-size:0}.contact-actions .button>i{font-size:21px}.contact-actions .contact-label,.contact-actions .contact-arrow{display:none}}
 
-/* Open to opportunities status indicator */
+/* BLINKING AVAILABILITY DOT */
+
 .availability .pulse {
-  animation: opportunityBlink 1.25s ease-in-out infinite;
-  transform-origin: center;
+  display: inline-block !important;
+  width: 9px !important;
+  height: 9px !important;
+  min-width: 9px;
+  border-radius: 50%;
+  background-color: #00e3bc !important;
+  animation: availabilityPulse 1s infinite ease-in-out !important;
 }
-@keyframes opportunityBlink {
-  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 7px #00e3bc, 0 0 14px #00e3bc; }
-  50% { opacity: .28; transform: scale(.72); box-shadow: 0 0 2px #00e3bc; }
+
+@keyframes availabilityPulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 5px #00e3bc, 0 0 12px #00e3bc;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.15;
+    box-shadow: 0 0 2px #00e3bc;
+    transform: scale(0.65);
+  }
 }
-@media (prefers-reduced-motion: reduce) {
-  .availability .pulse { animation: none; }
+.availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.availability .pulse {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #00e3bc;
+  box-shadow: 0 0 10px #00e3bc;
+  animation: dotBlink 1s ease-in-out infinite;
+}
+
+@keyframes dotBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.2;
+    transform: scale(0.65);
+  }
 }
 
 /* Decorative hero accents: gentle floating, rotating cyan glow */

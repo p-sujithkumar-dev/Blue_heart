@@ -1,23 +1,5 @@
 {
   "items": [
-   {
-  "title": "Employee Digital ID Card",
-  "description": "A modern digital employee identification card developed to showcase employee details, company branding, department information, and professional identity in an interactive web-based format.",
-  "technologies": [
-    "HTML5",
-    "CSS3",
-    "JavaScript",
-    "JSON",
-    "Font Awesome"
-  ],
-  "image": "asset/image/project_profile/Pro_01.jpg",
-  "link": "#contact",
-  "linkText": "Discuss this project",
-  "status": "COMPLETED PROJECT",
-  "index": "PROJECT 01",
-  "featured": false,
-  "artLabel": "EMPLOYEE IDENTITY / 001"
-},
     {
       "title": "ClassOrbit",
       "description": "A comprehensive academic management platform designed to streamline institutional operations, manage student accounts, coordinate departments, organize class schedules, and centralize academic activities through a unified digital system.",
@@ -31,32 +13,44 @@
         "REST API",
         "Role-Based Access Control"
       ],
-      "image": "asset/image/project_profile/Pro_02.jpg",
+      "image": "asset/image/project_profile/Pro_01.jpg",
       "link": "#contact",
       "linkText": "Explore this project",
       "status": "FEATURED PROJECT",
+      "index": "PROJECT 01",
+      "featured": true,
+      "artLabel": "ACADEMIC MANAGEMENT / 001"
+    },
+    {
+      "title": "Syndro",
+      "description": "A real-time file-sharing platform that allows users to securely upload, share, and download files between multiple devices through a shared room over the internet.",
+      "technologies": [
+        "React.js",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "Socket.IO",
+        "Multer"
+      ],
+      "image": "asset/image/project_profile/Pro_02.jpg",
+      "link": "https://p-sujithkumar-dev.github.io/ShareRoom/",
+      "linkText": "View Live Project",
+      "status": "FEATURED PROJECT",
       "index": "PROJECT 02",
       "featured": true,
-      "artLabel": "ACADEMIC MANAGEMENT / 002"
-    },{
-  "title": "Syndro",
-  "description": "A real-time file-sharing platform that allows users to securely upload, share, and download files between multiple devices through a shared room over the internet.",
-  "technologies": [
-    "React.js",
-    "Node.js",
-    "Express.js",
-    "MongoDB",
-    "Socket.IO",
-    "Multer"
-  ],
-  "image": "asset/image/project_profile/Pro_03.png",
-  "link": "https://p-sujithkumar-dev.github.io/ShareRoom/",
-  "linkText": "View Live Project",
-  "status": "FEATURED PROJECT",
-  "index": "PROJECT 03",
-  "featured": true,
-  "artLabel": "REAL-TIME FILE SHARING / 003"
-}
-  ],
-  "note": "More projects can be added here as you complete them."
+      "artLabel": "REAL-TIME FILE SHARING / 002"
+    },
+    {
+      "title": "Employee Digital ID Card",
+      "description": "A modern digital employee identification card developed to showcase employee details, company branding, department information, and professional identity in an interactive web-based format.",
+      "technologies": ["HTML5", "CSS3", "JavaScript", "JSON", "Font Awesome"],
+      "image": "asset/image/project_profile/Pro_03.jpg",
+      "link": "#contact",
+      "linkText": "Discuss this project",
+      "status": "COMPLETED PROJECT",
+      "index": "PROJECT 03",
+      "featured": true,
+      "artLabel": "EMPLOYEE IDENTITY / 003"
+    }
+  ]
 }

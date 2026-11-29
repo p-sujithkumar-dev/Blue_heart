@@ -14,9 +14,9 @@
   "link": "#contact",
   "linkText": "Discuss this project",
   "status": "COMPLETED PROJECT",
-  "index": "PROJECT 02",
+  "index": "PROJECT 01",
   "featured": false,
-  "artLabel": "EMPLOYEE IDENTITY / 002"
+  "artLabel": "EMPLOYEE IDENTITY / 001"
 },
     {
       "title": "ClassOrbit",
@@ -53,9 +53,9 @@
   "link": "https://p-sujithkumar-dev.github.io/ShareRoom/",
   "linkText": "View Live Project",
   "status": "FEATURED PROJECT",
-  "index": "PROJECT 02",
+  "index": "PROJECT 03",
   "featured": true,
-  "artLabel": "REAL-TIME FILE SHARING / 002"
+  "artLabel": "REAL-TIME FILE SHARING / 003"
 }
   ],
   "note": "More projects can be added here as you complete them."

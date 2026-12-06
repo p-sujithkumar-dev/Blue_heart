@@ -25,24 +25,30 @@
   "artLabel": "AI-POWERED ACADEMIC SCHEDULING / 001"
 },
     {
-      "title": "Syndro",
-      "description": "A real-time file-sharing platform that allows users to securely upload, share, and download files between multiple devices through a shared room over the internet.",
-      "technologies": [
-        "React.js",
-        "Node.js",
-        "Express.js",
-        "MongoDB",
-        "Socket.IO",
-        "Multer"
-      ],
-      "image": "asset/image/project_profile/Pro_02.jpg",
-      "link": "https://p-sujithkumar-dev.github.io/Syndro/",
-      "linkText": "View Live Project",
-      "status": "FEATURED PROJECT",
-      "index": "PROJECT 02",
-      "featured": true,
-      "artLabel": "REAL-TIME FILE SHARING / 002"
-    },
+  "title": "Syndro",
+  "description": "A real-time, cross-device file-sharing platform designed to simplify wireless file transfers through room-based connectivity. Features QR code-based room joining, live device synchronization, host-controlled access approval, drag-and-drop file uploads, real-time transfer progress, and automatic room cleanup, providing a seamless file-sharing experience without physical cables.",
+  "technologies": [
+    "React.js",
+    "Node.js",
+    "Express.js",
+    "MongoDB",
+    "Mongoose ODM",
+    "Socket.IO",
+    "REST API",
+    "Multer",
+    "QR Code Integration",
+    "Axios",
+    "Vite",
+    "Lucide React"
+  ],
+  "image": "asset/image/project_profile/Pro_02.jpg",
+  "link": "https://p-sujithkumar-dev.github.io/Syndro/",
+  "linkText": "Explore this project",
+  "status": "FEATURED PROJECT",
+  "index": "PROJECT 02",
+  "featured": true,
+  "artLabel": "REAL-TIME FILE SHARING / 002"
+},
     {
       "title": "Employee Digital ID Card",
       "description": "A modern digital employee identification card developed to showcase employee details, company branding, department information, and professional identity in an interactive web-based format.",

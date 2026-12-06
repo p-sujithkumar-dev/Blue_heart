@@ -50,16 +50,28 @@
   "artLabel": "REAL-TIME FILE SHARING / 002"
 },
     {
-      "title": "Employee Digital ID Card",
-      "description": "A modern digital employee identification card developed to showcase employee details, company branding, department information, and professional identity in an interactive web-based format.",
-      "technologies": ["HTML5", "CSS3", "JavaScript", "JSON", "Font Awesome"],
-      "image": "asset/image/project_profile/Pro_03.jpg",
-      "link": "#contact",
-      "linkText": "Discuss this project",
-      "status": "COMPLETED PROJECT",
-      "index": "PROJECT 03",
-      "featured": true,
-      "artLabel": "EMPLOYEE IDENTITY / 003"
-    }
+  "title": "ANBU IoT – EmpID",
+  "description": "A web-based digital employee identification system developed for ANBU IoT Pvt. Ltd. to modernize traditional employee ID cards. Features dynamic employee profiles, unique employee-specific URLs, JSON-based data management, automated barcode generation, customizable profile themes, interactive 3D card effects, animated designations, and integrated contact and social media links. Delivers a responsive, professional digital identification experience without requiring a dedicated backend or database server.",
+  "technologies": [
+    "HTML5",
+    "CSS3",
+    "JavaScript",
+    "JSON",
+    "Fetch API",
+    "JsBarcode",
+    "URLSearchParams",
+    "Font Awesome",
+    "CSS Variables",
+    "Responsive Web Design",
+    "GitHub Pages"
+  ],
+  "image": "asset/image/project_profile/Pro_03.jpg",
+  "link": "https://p-sujithkumar-dev.github.io/ANBUIOT-EmpID/?emp_id=AIOT2607",
+  "linkText": "Explore this project",
+  "status": "FEATURED PROJECT",
+  "index": "PROJECT 03",
+  "featured": true,
+  "artLabel": "DIGITAL EMPLOYEE IDENTIFICATION / 003"
+}
   ]
 }

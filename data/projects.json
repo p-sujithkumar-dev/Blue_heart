@@ -1,26 +1,29 @@
 {
   "items": [
     {
-      "title": "ClassOrbit",
-      "description": "A comprehensive academic management platform designed to streamline institutional operations, manage student accounts, coordinate departments, organize class schedules, and centralize academic activities through a unified digital system.",
-      "technologies": [
-        "React.js",
-        "Node.js",
-        "Express.js",
-        "MySQL",
-        "Sequelize ORM",
-        "Material UI",
-        "REST API",
-        "Role-Based Access Control"
-      ],
-      "image": "asset/image/project_profile/Pro_01.jpg",
-      "link": "#contact",
-      "linkText": "Explore this project",
-      "status": "FEATURED PROJECT",
-      "index": "PROJECT 01",
-      "featured": true,
-      "artLabel": "ACADEMIC MANAGEMENT / 001"
-    },
+  "title": "Class Orbit",
+  "description": "An AI-powered academic timetable management system designed to automate institutional scheduling through intelligent timetable generation, real-time conflict detection, automatic conflict resolution, and smart editing suggestions. Features an A–F rotating day-order calendar, role-based portals, secure authentication, timetable publishing, Class Checker, and Staff Finder for seamless campus coordination.",
+  "technologies": [
+    "React.js",
+    "Node.js",
+    "Express.js",
+    "MongoDB",
+    "Groq AI",
+    "Constraint-Based Scheduling",
+    "REST API",
+    "JWT Authentication",
+    "Role-Based Access Control",
+    "Vite",
+    "Font Awesome"
+  ],
+  "image": "asset/image/project_profile/Pro_01.jpg",
+  "link": "#contact",
+  "linkText": "Explore this project",
+  "status": "FEATURED PROJECT",
+  "index": "PROJECT 01",
+  "featured": true,
+  "artLabel": "AI-POWERED ACADEMIC SCHEDULING / 001"
+},
     {
       "title": "Syndro",
       "description": "A real-time file-sharing platform that allows users to securely upload, share, and download files between multiple devices through a shared room over the internet.",

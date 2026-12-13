@@ -19,6 +19,16 @@
       "url": "/asset/Certificates/Adventure_Camp.pdf",
       "featured": true,
       "image": "asset/image/achievement_thumbnails/Adventure_Camp.jpg"
+    },
+    {
+      "enabled": true,
+      "title": "Technical Book Publication",
+      "description": "Editor of “Smart Robotics and IoT Systems: From Architecture to Real-World Applications,” officially released by Kaviperarasu Vairamuthu during CAMP FEST 2026 at Arul Anandar College (Autonomous) on 11 December 2026.",
+      "publisher": "ANBU IoT Pvt. Ltd.",
+      "year": "2026",
+      "url": "https://lnkd.in/p/gQv7-yCi",
+      "featured": true,
+      "image": "asset/image/achievement_thumbnails/Smart_Robotics_IoT_Systems.jpg"
     }
   ]
 }

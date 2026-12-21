@@ -9,6 +9,16 @@
       "certificate": "Certificate_5.pdf",
       "featured": true,
       "image": "asset/image/internship_thumbnails/Internship_1.jpg"
+    },
+    {
+      "enabled": true,
+      "title": "Full Stack Web Development Intern",
+      "company": "InternCircle",
+      "duration": "NOVEMBER 2026 – DECEMBER 2026",
+      "description": "Successfully completed a 1-month virtual internship in Full Stack Web Development, completing 5 assigned projects approved by a reviewer.",
+      "certificate": "InternCircle-certificate-IC-CERTIFICATE-2026-98BF892AA55E0A2D.pdf",
+      "featured": true,
+      "image": "asset/image/internship_thumbnails/Internship_2.jpg"
     }
   ]
 }

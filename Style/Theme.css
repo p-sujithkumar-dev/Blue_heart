@@ -1,0 +1,421 @@
+/* Blue Heart — day/night themes and decorative butterfly background. */
+
+/* The original dark mode remains available. */
+:root {
+  color-scheme: dark;
+  --butterfly-inner: #d4fcff;
+  --butterfly-outer: #28cfff;
+  --butterfly-edge: #6ee7ff;
+  --butterfly-glow: #27ccff;
+  --butterfly-body: #b8f8ff;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5faff;
+  --bg2: #eaf5fc;
+  --panel: #ffffff;
+  --panel2: #f1f8fd;
+  --cyan: #006b9b;
+  --cyan2: #007ca9;
+  --text: #142d42;
+  --muted: #496477;
+  --line: rgba(25, 108, 153, .22);
+  --shadow: 0 9px 30px rgba(36, 104, 145, .13);
+  --status-dot: #008f70;
+  --status-glow: rgba(0, 157, 116, .55);
+  --butterfly-inner: #e0fbff;
+  --butterfly-outer: #20a9ed;
+  --butterfly-edge: #1382ba;
+  --butterfly-glow: #49c8ff;
+  --butterfly-body: #237faf;
+}
+
+/* Light abstract background: soft blue contours with clear reading areas. */
+html[data-theme="light"] body {
+  background: linear-gradient(145deg, #fcfeff 0%, #eef7fd 56%, #f9fcff 100%);
+}
+
+html[data-theme="light"] body::before {
+  z-index: -3;
+  background:
+    repeating-radial-gradient(ellipse 75% 48% at 115% -12%,
+      transparent 0 32px, rgba(31, 141, 200, .14) 33px 34px, transparent 35px 49px),
+    radial-gradient(ellipse 74% 65% at 105% -5%, #bae9fb 0%, transparent 82%);
+}
+
+html[data-theme="light"] body::after {
+  z-index: -2;
+  background:
+    repeating-radial-gradient(ellipse 57% 100% at -24% 123%,
+      transparent 0 28px, rgba(52, 142, 202, .13) 29px 30px, transparent 31px 46px),
+    radial-gradient(ellipse 75% 67% at -12% 110%, #d0e7ff 0%, transparent 83%);
+}
+
+/* Keep both fixed background contours behind the butterfly overlay. */
+body::before { z-index: -3; }
+body::after { z-index: -2; }
+
+html[data-theme="light"] .ambient { opacity: .07; }
+html[data-theme="light"] .topbar {
+  background: rgba(250, 253, 255, .92);
+  box-shadow: 0 3px 20px rgba(33, 96, 136, .06);
+}
+
+html[data-theme="light"] .nav-link { color: #35536b; }
+html[data-theme="light"] .nav-link:hover,
+html[data-theme="light"] .nav-link.active {
+  color: var(--cyan);
+  background: #deeffa;
+  box-shadow: inset 0 0 0 1px rgba(0, 107, 155, .28);
+}
+
+html[data-theme="light"] .availability {
+  color: #16506d;
+  background: #e8f6fd;
+}
+
+html[data-theme="light"] .name-line em { text-shadow: 0 0 18px rgba(6, 154, 217, .13); }
+html[data-theme="light"] .typing-caret { color: var(--cyan); }
+html[data-theme="light"] .hero-description { color: #455f73; }
+
+html[data-theme="light"] .button-primary {
+  color: #fff;
+  background: linear-gradient(110deg, #006b9b, #087bab);
+  box-shadow: 0 5px 20px rgba(0, 107, 155, .2);
+}
+
+html[data-theme="light"] .button-primary:hover { box-shadow: 0 7px 24px rgba(0, 107, 155, .31); }
+
+html[data-theme="light"] .button-ghost {
+  color: var(--cyan);
+  background: rgba(255, 255, 255, .85);
+}
+html[data-theme="light"] .button-ghost:hover { background: #e4f4fd; }
+
+html[data-theme="light"] .hero-socials a {
+  color: var(--cyan);
+  background: rgba(255, 255, 255, .88);
+}
+html[data-theme="light"] .hero-socials a:hover,
+html[data-theme="light"] .top-cta:hover {
+  color: #fff;
+  background: var(--cyan);
+  box-shadow: 0 5px 18px rgba(0, 107, 155, .22);
+}
+
+/* Keep the existing portrait and heart artwork; brighten its surrounding frame. */
+html[data-theme="light"] .profile-identity .photo-frame {
+  border-color: #69bde8;
+  background: linear-gradient(160deg, #f4fcff, #d7effb 75%);
+  box-shadow: 0 0 0 7px rgba(84, 186, 236, .08), 0 10px 36px rgba(33, 130, 181, .17), inset 0 0 26px rgba(96, 199, 245, .19);
+}
+html[data-theme="light"] .profile-identity .profile-photo {
+  filter: drop-shadow(0 10px 20px rgba(27, 77, 113, .24));
+}
+
+html[data-theme="light"] .profile-details,
+html[data-theme="light"] .float-card {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, .96);
+  box-shadow: var(--shadow);
+}
+html[data-theme="light"] .profile-details-copy h2 { color: var(--text); }
+html[data-theme="light"] .profile-details-copy p { color: var(--muted); }
+html[data-theme="light"] .profile-badge-icon { background: #e1f2fd; }
+html[data-theme="light"] .orbit { border-color: #69bde85c; }
+
+html[data-theme="light"] .ticker { background: rgba(255, 255, 255, .82); }
+html[data-theme="light"] .ticker-track { color: #46677d; }
+
+html[data-theme="light"] .gradient-text { text-shadow: none; }
+html[data-theme="light"] .about-intro {
+  color: #28465a;
+  background: linear-gradient(90deg, #dceefa, transparent);
+}
+
+/* Consistent solid surfaces for all informational cards. */
+html[data-theme="light"] .detail-row,
+html[data-theme="light"] .skill-meter-grid,
+html[data-theme="light"] .skill-card,
+html[data-theme="light"] .project-card,
+html[data-theme="light"] .github-toolbar,
+html[data-theme="light"] .repo-card,
+html[data-theme="light"] .experience-card,
+html[data-theme="light"] .cert-card {
+  background: var(--panel);
+  box-shadow: 0 4px 18px rgba(36, 104, 145, .055);
+}
+
+html[data-theme="light"] .skill-card:hover,
+html[data-theme="light"] .project-card:hover,
+html[data-theme="light"] .repo-card:hover,
+html[data-theme="light"] .experience-card:hover {
+  box-shadow: var(--shadow);
+}
+
+html[data-theme="light"] .meter-track { background: #e1edf5; }
+html[data-theme="light"] .meter-track span { background: linear-gradient(90deg, #148cc8, #006b9b); }
+html[data-theme="light"] .skill-number,
+html[data-theme="light"] .project-index,
+html[data-theme="light"] .project-note,
+html[data-theme="light"] .repo-meta,
+html[data-theme="light"] .contact-foot { color: var(--muted); }
+
+html[data-theme="light"] .tags span {
+  color: #165a83;
+  border-color: #c3dfee;
+  background: #edf7fd;
+}
+
+/* Project cover art and mock screenshots keep their original dark treatment. */
+html[data-theme="light"] .project-art {
+  --cyan: #22d9ee;
+  color: #f4f8fc;
+}
+html[data-theme="light"] .github-orb,
+html[data-theme="light"] .column-title > span,
+html[data-theme="light"] .cert-icon { background: #e4f2fb; }
+html[data-theme="light"] .timeline-dot { box-shadow: 0 0 0 5px #d9eefb; }
+html[data-theme="light"] .experience-media {
+  background: #f4f9fc;
+  border-color: #d4e6f1;
+}
+html[data-theme="light"] .experience-thumb { background: #f0f6fa; }
+html[data-theme="light"] .cert-card em { color: #36556c; }
+html[data-theme="light"] .archive-back { background: #eaf4fb; }
+html[data-theme="light"] .archive-back:hover { color: #fff; background: var(--cyan); }
+
+html[data-theme="light"] .contact-section {
+  background: radial-gradient(ellipse at 50% 100%, #d7effc, transparent 70%), #f1f8fd;
+}
+html[data-theme="light"] .page-loader {
+  background: radial-gradient(circle at center, #d7f4ff, transparent 42%), #f7fbff;
+}
+html[data-theme="light"] .loader-heart-wrap {
+  background: #e1f3fc;
+  box-shadow: 0 0 28px rgba(34, 176, 229, .14), inset 0 0 22px rgba(34, 217, 238, .08);
+}
+html[data-theme="light"] .page-loader p {
+  color: #006b9b;
+  text-shadow: none;
+}
+html[data-theme="light"] .loader-percent { color: #006b9b; }
+html[data-theme="light"] .cursor-glow { background: rgba(0, 140, 205, .055); }
+
+/* Theme button — no external icon font is required. */
+.theme-toggle {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--cyan);
+  cursor: pointer;
+  line-height: 1;
+  transition: background .2s, color .2s, border-color .2s, box-shadow .2s;
+}
+.theme-toggle:hover {
+  border-color: var(--cyan);
+  box-shadow: var(--shadow);
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+.theme-icon {
+  font-size: 17px;
+  line-height: 1;
+  display: inline-block;
+}
+.archive-topbar .theme-toggle { margin-left: auto; }
+
+/* Blue morpho-inspired butterflies: luminous wing panels, dark scalloped rims,
+   layered blue/cyan markings, antennae and a gentle 3D wing-flap. */
+.butterfly-field {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.butterfly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--size);
+  height: calc(var(--size) * .82);
+  opacity: var(--butterfly-config-opacity, .82);
+  filter: drop-shadow(0 0 calc(3px * var(--butterfly-glow-intensity, 1)) var(--butterfly-glow))
+          drop-shadow(0 0 calc(7px * var(--butterfly-glow-intensity, 1)) var(--butterfly-glow));
+  /* The waypoint engine sets the position and bearing. */
+  transform: translate3d(0, 0, 0) translate(-50%, -50%);
+  perspective: calc(var(--size) * 2);
+  will-change: transform;
+}
+
+.butterfly-mobile-only { display: none; }
+
+.butterfly-wing {
+  position: absolute;
+  top: 0;
+  width: 49%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation-duration: var(--wing-duration);
+  animation-delay: var(--wing-delay);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-play-state: var(--wing-play-state, running);
+}
+
+.butterfly-wing-left {
+  left: 0;
+  transform-origin: 100% 47%;
+  animation-name: butterfly-flap-left;
+}
+.butterfly-wing-right {
+  right: 0;
+  transform-origin: 0 47%;
+  animation-name: butterfly-flap-right;
+}
+
+/* Each side has a broad forewing and a smaller, heart-shaped hindwing. */
+.butterfly-wing::before,
+.butterfly-wing::after {
+  content: "";
+  position: absolute;
+  border: max(.55px, calc(var(--size) * .028)) solid var(--butterfly-edge);
+  background:
+    radial-gradient(ellipse at var(--wing-root) 88%, var(--butterfly-inner) 0%, transparent 45%),
+    radial-gradient(ellipse at 48% 30%, #b7f3ff 0%, transparent 27%),
+    linear-gradient(var(--wing-flow), #0b679f 3%, var(--butterfly-outer) 32%, #78dcf8 49%, var(--butterfly-outer) 66%, #105991 100%);
+  box-shadow: inset 0 0 2px rgba(8, 68, 125, .6);
+}
+.butterfly-wing::before {
+  top: 4%;
+  width: 108%;
+  height: 58%;
+  z-index: 2;
+}
+.butterfly-wing::after {
+  top: 50%;
+  width: 82%;
+  height: 48%;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at var(--wing-root) 15%, #c8faff 0%, transparent 52%),
+    linear-gradient(var(--wing-flow), #0b679f, #36bdec 43%, #74e2ff 62%, #11649e);
+}
+.butterfly-wing-left {
+  --wing-root: 92%;
+  --wing-flow: 132deg;
+}
+.butterfly-wing-right {
+  --wing-root: 8%;
+  --wing-flow: 228deg;
+}
+.butterfly-wing-left::before {
+  right: 0;
+  border-radius: 72% 23% 50% 28% / 67% 32% 64% 32%;
+  transform: rotate(18deg);
+  transform-origin: bottom right;
+}
+.butterfly-wing-right::before {
+  left: 0;
+  border-radius: 23% 72% 28% 50% / 32% 67% 32% 64%;
+  transform: rotate(-18deg);
+  transform-origin: bottom left;
+}
+.butterfly-wing-left::after {
+  right: 3%;
+  border-radius: 34% 37% 74% 52% / 37% 39% 70% 67%;
+  transform: rotate(-19deg);
+  transform-origin: top right;
+}
+.butterfly-wing-right::after {
+  left: 3%;
+  border-radius: 37% 34% 52% 74% / 39% 37% 67% 70%;
+  transform: rotate(19deg);
+  transform-origin: top left;
+}
+
+/* A slim central body and curved-looking antennae remain visible as wings flap. */
+.butterfly-body {
+  position: absolute;
+  z-index: 3;
+  top: 25%;
+  left: 50%;
+  width: 8%;
+  min-width: 1.2px;
+  height: 59%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--butterfly-body), #167aaf 65%, var(--butterfly-body));
+  box-shadow: 0 0 1px var(--butterfly-inner);
+}
+.butterfly-body::before,
+.butterfly-body::after {
+  content: "";
+  position: absolute;
+  top: -31%;
+  width: 1px;
+  height: 42%;
+  border-radius: 50%;
+  background: var(--butterfly-body);
+  transform-origin: bottom;
+}
+.butterfly-body::before { left: 0; transform: rotate(-37deg); }
+.butterfly-body::after { right: 0; transform: rotate(37deg); }
+
+@keyframes butterfly-flap-left {
+  0%, 100% { transform: rotateY(0deg); }
+  44% { transform: rotateY(-58deg) scaleY(.95); }
+  64% { transform: rotateY(-68deg) scaleY(.96); }
+}
+@keyframes butterfly-flap-right {
+  0%, 100% { transform: rotateY(0deg); }
+  44% { transform: rotateY(58deg) scaleY(.95); }
+  64% { transform: rotateY(68deg) scaleY(.96); }
+}
+
+@media (max-width: 900px) {
+  html[data-theme="light"] .topbar nav {
+    background: rgba(252, 254, 255, .98);
+    box-shadow: 0 14px 38px rgba(26, 74, 103, .16);
+  }
+}
+@media (max-width: 720px) {
+  html[data-theme="light"] body::before {
+    background:
+      repeating-radial-gradient(ellipse 104% 56% at 135% -14%,
+        transparent 0 26px, rgba(31, 141, 200, .14) 27px 28px, transparent 29px 43px),
+      radial-gradient(ellipse 110% 60% at 108% 0%, #bae9fb, transparent 80%);
+  }
+  html[data-theme="light"] body::after {
+    background:
+      repeating-radial-gradient(ellipse 92% 80% at -43% 120%,
+        transparent 0 27px, rgba(52, 142, 202, .13) 28px 29px, transparent 30px 44px),
+      radial-gradient(ellipse 110% 60% at -10% 108%, #d0e7ff, transparent 82%);
+  }
+  .butterfly-mobile-only { display: inline-block; }
+  .butterfly-desktop-only { display: none; }
+}
+@media (max-width: 390px) {
+  .topbar { gap: 7px; padding-inline: 12px; }
+  .topbar .brand { gap: 6px; font-size: 16px; }
+  .topbar .brand-heart { width: 29px; height: 29px; }
+  .theme-toggle { width: 38px; height: 38px; flex-basis: 38px; }
+  .theme-icon { font-size: 16px; }
+  .topbar .menu-toggle { min-width: 38px; min-height: 38px; padding: 3px 8px; }
+  .topbar .top-cta { padding: 9px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .butterfly, .butterfly-wing { animation: none !important; }
+}

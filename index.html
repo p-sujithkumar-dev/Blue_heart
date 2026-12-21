@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,14 +16,16 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
     />
-    <meta name="theme-color" content="#080b12" />
+    <meta name="theme-color" content="#f5faff" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
+    <script src="Scripts/Theme.js"></script>
     <link rel="stylesheet" href="Style/Style.css" />
+    <link rel="stylesheet" href="Style/Theme.css" />
   </head>
   <body>
     <div
@@ -81,13 +83,16 @@
       >
         <i class="fa-regular fa-paper-plane"></i> Let’s Connect
       </a>
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <i class="theme-icon fa-solid fa-moon" aria-hidden="true"></i>
+      </button>
     </header>
 
     <main>
       <section class="hero section-wrap" id="home">
         <div class="hero-copy reveal">
           <div class="availability" data-availability>
-            <span class="pulse"></span>
+            <span class="pulse" aria-hidden="true"></span>
             <span class="availability-text">OPEN TO OPPORTUNITIES</span>
           </div>
           <p class="eyebrow">HELLO, I’M</p>
@@ -399,7 +404,7 @@
             </div>
             <div class="project-info">
               <div class="project-status">
-                <span class="pulse"></span> FEATURED PROJECT
+                <span class="pulse" aria-hidden="true"></span> FEATURED PROJECT
               </div>
               <h3>EmpQR</h3>
               <p>
@@ -412,7 +417,7 @@
               </div>
               <div class="project-actions">
                 <a href="#contact" class="text-link"
-                  >Discuss this project <span>↗</span></a
+                  >Discuss this project <span aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span></a
                 ><span class="project-index">PROJECT 01</span>
               </div>
             </div>
@@ -422,7 +427,7 @@
           More projects can be added here as you complete them.
         </p>
         <a class="button button-ghost projects-more" href="pages/Project.html"
-          >View All Projects <span>↗</span></a
+          >View All Projects <span aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span></a
         >
       </section>
 
@@ -450,7 +455,7 @@
             href="https://github.com/p-sujithkumar-dev"
             target="_blank"
             rel="noreferrer"
-            >Visit GitHub ↗</a
+            >Visit GitHub <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a
           >
         </div>
         <div class="repo-grid" id="repoGrid">
@@ -510,11 +515,11 @@
                 rel="noopener noreferrer"
                 aria-label="Open MERN Full Stack Development certificate PDF"
               >
-                <span class="cert-icon">✧</span>
+                <span class="cert-icon" aria-hidden="true"><i class="fa-solid fa-certificate"></i></span>
                 <div>
                   <h4>MERN Full Stack Development</h4>
                   <p>XYLOINC Technologies Pvt. Ltd.</p>
-                  <small>2026 · CLICK TO VIEW ↗</small>
+                  <small>2026 · CLICK TO VIEW <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></small>
                 </div>
               </a>
               <a
@@ -524,11 +529,11 @@
                 rel="noopener noreferrer"
                 aria-label="Open MongoDB Basics for Students certificate PDF"
               >
-                <span class="cert-icon">✧</span>
+                <span class="cert-icon" aria-hidden="true"><i class="fa-solid fa-certificate"></i></span>
                 <div>
                   <h4>MongoDB Basics for Students</h4>
                   <p>MongoDB</p>
-                  <small>2025 · CLICK TO VIEW ↗</small>
+                  <small>2025 · CLICK TO VIEW <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></small>
                 </div>
               </a>
               <a
@@ -538,11 +543,11 @@
                 rel="noopener noreferrer"
                 aria-label="Open English Typewriting Higher Grade certificate PDF"
               >
-                <span class="cert-icon">✧</span>
+                <span class="cert-icon" aria-hidden="true"><i class="fa-solid fa-certificate"></i></span>
                 <div>
                   <h4>English Typewriting – Higher Grade</h4>
                   <p>Typewriting Certification</p>
-                  <small>CLICK TO VIEW ↗</small>
+                  <small>CLICK TO VIEW <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></small>
                 </div>
               </a>
             </div>
@@ -550,7 +555,7 @@
               class="button button-ghost"
               href="pages/Certificate.html"
               style="margin-top: 16px"
-              >View All Certificates <span>↗</span></a
+              >View All Certificates <span aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span></a
             >
           </div>
         </div>
@@ -576,7 +581,7 @@
             <a
               class="button button-ghost experience-more"
               href="pages/Internship.html"
-              >View All Internships <span>↗</span></a
+              >View All Internships <span aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span></a
             >
           </div>
           <div class="journey-column reveal" data-achievement-section>
@@ -588,7 +593,7 @@
             <a
               class="button button-ghost experience-more"
               href="pages/Achievement.html"
-              >View All Achievements <span>↗</span></a
+              >View All Achievements <span aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span></a
             >
           </div>
         </div>

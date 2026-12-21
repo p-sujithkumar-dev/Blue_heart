@@ -1,17 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#020b15" />
+    <meta name="theme-color" content="#f5faff" />
     <title>Certificates | Sujithkumar P.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
+    <script src="../Scripts/Theme.js"></script>
     <link rel="stylesheet" href="../Style/Style.css" />
+    <link rel="stylesheet" href="../Style/Theme.css" />
     <style>
       .all-certs {
         padding-top: 75px;
@@ -52,7 +55,7 @@
         href="../index.html"
         aria-label="Back to portfolio"
         title="Back to portfolio"
-        >←</a
+        ><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a
       ><a class="brand" href="../index.html"
         ><img
           class="brand-heart"
@@ -60,6 +63,9 @@
           alt=""
         /><span>SUJITH<span style="color: var(--cyan)">.</span></span></a
       >
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <i class="theme-icon fa-solid fa-moon" aria-hidden="true"></i>
+      </button>
     </header>
     <main class="section-wrap section-block all-certs">
       <div class="section-heading page-intro">
@@ -72,7 +78,7 @@
           including the featured certificates on my portfolio.
         </p>
       </div>
-      <h2 class="column-title"><span>✦</span> All Certifications</h2>
+      <h2 class="column-title"><span aria-hidden="true"><i class="fa-solid fa-certificate"></i></span> All Certifications</h2>
       <div class="cert-list" data-certificate-list></div>
     </main>
     <footer class="section-wrap footer">

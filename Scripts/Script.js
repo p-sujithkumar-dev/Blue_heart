@@ -181,47 +181,128 @@ window.addEventListener('resize', () => {
    4. SCROLL REVEAL ANIMATION
 ===================================================== */
 
+// Reveal individual cards, not their enclosing panels, so each card can
+// become sharp in sequence. Hero content remains immediately visible.
+const revealSelector = [
+    '.section-heading',
+    '.about-intro',
+    '.detail-row',
+    '.skill-card',
+    '.project-card',
+    '.github-toolbar',
+    '.repo-card',
+    '.column-title',
+    '.timeline-item',
+    '.cert-card',
+    '.contact-inner'
+].join(', ');
+
+const revealDuration = 720;
+const revealStagger = 110;
+const revealMaxDelay = 440;
+const revealRegistered = new WeakSet();
+const revealPending = new Set();
+const revealRunning = new WeakMap();
 let revealObserver = null;
 
+function finishReveal(element) {
+    const running = revealRunning.get(element);
+    if (running) {
+        window.clearTimeout(running.timer);
+        element.removeEventListener('animationend', running.onComplete);
+        element.removeEventListener('animationcancel', running.onComplete);
+        revealRunning.delete(element);
+    }
+    if (revealPending.has(element)) {
+        revealPending.delete(element);
+        revealObserver?.unobserve(element);
+    }
 
-function initializeReveal() {
-    const revealItems = $$('.reveal');
+    element.classList.remove('scroll-reveal-pending', 'scroll-reveal-entering');
+    element.style.removeProperty('--scroll-reveal-delay');
+}
 
-    if (
-        reduceMotion ||
-        !('IntersectionObserver' in window)
-    ) {
-        revealItems.forEach(element => {
-            element.classList.add('visible');
-        });
+function playReveal(element, delay) {
+    if (!revealPending.has(element)) return;
+    revealPending.delete(element);
+    revealObserver.unobserve(element);
 
+    if (!element.isConnected) {
+        finishReveal(element);
         return;
     }
 
-    revealItems.forEach(element => {
-        if (element.closest('.hero')) {
-            element.classList.add('visible');
+    element.style.setProperty('--scroll-reveal-delay', delay + 'ms');
+    element.classList.remove('scroll-reveal-pending');
+    element.classList.add('scroll-reveal-entering');
+
+    // Remove the entry animation after completion so existing hover effects,
+    // transforms and filters are unaffected. The timeout is a safety fallback.
+    const onComplete = event => {
+        if (event.target === element && event.animationName === 'blueHeartBlurStagger') {
+            finishReveal(element);
         }
-    });
+    };
+    element.addEventListener('animationend', onComplete);
+    element.addEventListener('animationcancel', onComplete);
+
+    const timer = window.setTimeout(
+        () => finishReveal(element),
+        revealDuration + delay + 160
+    );
+    revealRunning.set(element, { onComplete, timer });
+}
+
+function initializeReveal() {
+    // Default markup is visible if scripting or IntersectionObserver fails.
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+        revealPending.forEach(element => finishReveal(element));
+        $$('.scroll-reveal-entering').forEach(element => finishReveal(element));
+        return;
+    }
 
     if (!revealObserver) {
         revealObserver = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    revealObserver.unobserve(entry.target);
-                }
+            const ready = entries
+                .filter(entry => entry.isIntersecting && revealPending.has(entry.target))
+                .map(entry => entry.target)
+                .sort((a, b) => {
+                    if (a === b) return 0;
+                    return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+                });
+
+            ready.forEach((element, index) => {
+                playReveal(element, Math.min(index * revealStagger, revealMaxDelay));
             });
         }, {
-            threshold: 0,
-            rootMargin: '0px 0px 120px 0px'
+            threshold: .015,
+            rootMargin: '0px 0px -4% 0px'
+        });
+
+        // Keyboard users must never focus an invisible or delayed card.
+        document.addEventListener('focusin', event => {
+            const element = event.target.closest?.('.scroll-reveal-pending, .scroll-reveal-entering');
+            if (element) finishReveal(element);
         });
     }
 
-    revealItems.forEach(element => {
-        if (!element.classList.contains('visible')) {
-            revealObserver.observe(element);
-        }
+    // Dynamic JSON and GitHub rendering can replace nodes after initialization.
+    // Unobserve removed nodes and register newly inserted cards only once.
+    revealPending.forEach(element => {
+        if (!element.isConnected) finishReveal(element);
+    });
+
+    $$(revealSelector).forEach(element => {
+        if (
+            revealRegistered.has(element) ||
+            element.closest('.hero, [hidden]') ||
+            element.closest('.page-loader')
+        ) return;
+
+        revealRegistered.add(element);
+        element.classList.add('scroll-reveal-pending');
+        revealPending.add(element);
+        revealObserver.observe(element);
     });
 }
 
@@ -462,7 +543,7 @@ function initializePersonalDetails() {
     );
 
     setText(
-        '.availability',
+        '.availability-text',
         d.availability?.text
     );
 
@@ -644,7 +725,7 @@ function initializeSkills() {
 
     if (groups) {
         groups.innerHTML = safeArray(skills.groups).map((item, index) => `
-            <article class="skill-card reveal visible">
+            <article class="skill-card reveal">
 
                 <span class="skill-number">
                     ${String(index + 1).padStart(2, '0')}
@@ -746,7 +827,7 @@ function createProjectCard(item, index, isArchive = false) {
         `;
 
     return `
-        <article class="project-card ${isArchive ? 'archive-project-card' : 'reveal visible'}">
+        <article class="project-card ${isArchive ? 'archive-project-card' : 'reveal'}">
 
             <div class="project-art">
 
@@ -761,7 +842,7 @@ function createProjectCard(item, index, isArchive = false) {
             <div class="project-info">
 
                 <div class="project-status">
-                    <span class="pulse"></span>
+                    <span class="pulse" aria-hidden="true"></span>
                     ${escapeHTML(item.status || 'PROJECT')}
                 </div>
 
@@ -788,7 +869,7 @@ function createProjectCard(item, index, isArchive = false) {
         }
                     >
                         ${escapeHTML(item.linkText || 'View project')}
-                        <span>↗</span>
+                        <span aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                     </a>
 
                     <span class="project-index">
@@ -909,7 +990,7 @@ function createCertificateCard(item) {
                 loading="lazy"
             >
         `
-        : '<span class="cert-icon">✧</span>';
+        : '<span class="cert-icon" aria-hidden="true"><i class="fa-solid fa-certificate"></i></span>';
 
     return `
         <a
@@ -933,7 +1014,7 @@ function createCertificateCard(item) {
 
                 <small>
                     ${item.year ? escapeHTML(item.year) + ' · ' : ''}
-                    CLICK TO VIEW ↗
+                    CLICK TO VIEW <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
                 </small>
 
             </div>
@@ -1033,11 +1114,11 @@ function createExperienceMedia(item, type) {
         `;
     }
 
-    const icon = type === 'Internship' ? '⌘' : '✧';
+    const icon = type === 'Internship' ? 'fa-briefcase' : 'fa-trophy';
 
     return `
         <div class="experience-media">
-            <span class="cert-icon">${icon}</span>
+            <span class="cert-icon" aria-hidden="true"><i class="fa-solid ${icon}"></i></span>
         </div>
     `;
 }
@@ -1073,7 +1154,7 @@ function createInternshipCard(item) {
 
                 <small>
                     ${escapeHTML(item.duration || '')}
-                    ${certificate ? ' · CLICK TO VIEW ↗' : ''}
+                    ${certificate ? ' · CLICK TO VIEW <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>' : ''}
                 </small>
 
                 <p class="experience-description">
@@ -1114,7 +1195,7 @@ function createAchievementCard(item) {
                 <small>
                     ${escapeHTML(item.publisher || '')}
                     ${item.year ? ' · ' + escapeHTML(item.year) : ''}
-                    ${item.url ? ' · VIEW ↗' : ''}
+                    ${item.url ? ' · VIEW <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>' : ''}
                 </small>
 
             </div>
@@ -1281,7 +1362,7 @@ async function initializeGitHub() {
         }
 
         grid.innerHTML = repos.map(repo => `
-            <article class="repo-card reveal visible">
+            <article class="repo-card reveal">
 
                 <div class="repo-card-top">
 
@@ -1295,7 +1376,7 @@ async function initializeGitHub() {
                         rel="noopener noreferrer"
                         aria-label="Open repository"
                     >
-                        ↗
+                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
                     </a>
 
                 </div>
@@ -1448,12 +1529,12 @@ async function loadPortfolioData() {
         initializeTypingAnimation();
 
 
-        // 12. GitHub repositories
-        await initializeGitHub();
-
-
-        // 13. Reveal animations
+        // 12. Reveal local cards without waiting for GitHub's network response.
         initializeReveal();
+
+
+        // 13. GitHub repositories register newly loaded cards independently.
+        await initializeGitHub();
 
 
     } catch (error) {
@@ -1486,6 +1567,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Active navigation
     initializeActiveNavigation();
+
+
+    // Register the initial static content, including fallback cards.
+    initializeReveal();
 
 
     // Load JSON content

@@ -13,9 +13,11 @@
   --text: #f4f8fc;
   --muted: #a7bacb;
   --line: rgba(34, 217, 238, .24);
-  --display: 'Space Grotesk', sans-serif;
-  --body: 'DM Sans', sans-serif;
+  --display: 'Lexend', sans-serif;
+  --body: 'Lexend', sans-serif;
   --shadow: 0 0 35px rgba(34, 217, 238, .12);
+  --status-dot: #00e3bc;
+  --status-glow: #00e3bc;
 }
 
 /* =========================================
@@ -38,23 +40,72 @@ body {
   font-family: var(--body);
   color: var(--text);
   overflow-x: hidden;
-  background:
-    radial-gradient(ellipse at 78% 18%, #07314a 0, transparent 34%),
-    linear-gradient(145deg, #020812, #041321 55%, #020a13);
+  /* Keep all decorative layers behind the content and above the page canvas. */
+  isolation: isolate;
+  background: linear-gradient(145deg, #020812, #041321 55%, #020a13);
 }
 
-body::before {
+/* =========================================
+   ABSTRACT BACKGROUND — BLUE HEART
+   Flowing cyan contours from opposite corners.
+   Shared by the home page and all archive pages.
+========================================= */
+
+body::before,
+body::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
   pointer-events: none;
-  opacity: .16;
-  background-image:
-    linear-gradient(rgba(34, 217, 238, .07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 217, 238, .07) 1px, transparent 1px);
-  background-size: 52px 52px;
-  mask-image: linear-gradient(to bottom, black, transparent 80%);
+}
+
+/* Soft cyan glow and expansive, asymmetric curves in the upper right. */
+body::before {
+  z-index: -2;
+  background:
+    repeating-radial-gradient(ellipse 75% 48% at 115% -12%,
+      transparent 0 32px,
+      rgba(34, 217, 238, .19) 33px 34px,
+      transparent 35px 49px),
+    radial-gradient(ellipse 74% 65% at 105% -5%, rgba(8, 76, 103, .66), transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 90% at 103% -6%, #000 0%, rgba(0, 0, 0, .82) 34%, transparent 88%);
+  mask-image: radial-gradient(ellipse 84% 90% at 103% -6%, #000 0%, rgba(0, 0, 0, .82) 34%, transparent 88%);
+}
+
+/* Long blue contours sweeping in from the lower left. */
+body::after {
+  z-index: -1;
+  background:
+    repeating-radial-gradient(ellipse 57% 100% at -24% 123%,
+      transparent 0 28px,
+      rgba(32, 136, 204, .19) 29px 30px,
+      transparent 31px 46px),
+    radial-gradient(ellipse 75% 67% at -12% 110%, rgba(5, 51, 93, .60), transparent 83%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 84% at -10% 105%, #000 0%, rgba(0, 0, 0, .82) 32%, transparent 86%);
+  mask-image: radial-gradient(ellipse 78% 84% at -10% 105%, #000 0%, rgba(0, 0, 0, .82) 32%, transparent 86%);
+}
+
+/* Keep the curves sparse and the reading area calm on narrow screens. */
+@media (max-width: 720px) {
+  body::before {
+    opacity: .72;
+    background:
+      repeating-radial-gradient(ellipse 104% 56% at 135% -14%,
+        transparent 0 26px,
+        rgba(34, 217, 238, .19) 27px 28px,
+        transparent 29px 43px),
+      radial-gradient(ellipse 110% 60% at 108% 0%, rgba(8, 76, 103, .6), transparent 80%);
+  }
+
+  body::after {
+    opacity: .72;
+    background:
+      repeating-radial-gradient(ellipse 92% 80% at -43% 120%,
+        transparent 0 27px,
+        rgba(32, 136, 204, .19) 28px 29px,
+        transparent 30px 44px),
+      radial-gradient(ellipse 110% 60% at -10% 108%, rgba(5, 51, 93, .6), transparent 82%);
+  }
 }
 
 a {
@@ -207,7 +258,7 @@ img {
 .hero {
   min-height: 600px;
   display: grid;
-  grid-template-columns: 1.02fr .98fr;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
   align-items: center;
   position: relative;
   padding-block: 52px 50px;
@@ -247,13 +298,21 @@ img {
   display: inline-block;
   width: 8px;
   height: 8px;
+  flex: 0 0 8px;
   border-radius: 50%;
-  background: #00e3bc;
-  box-shadow: 0 0 12px #00e3bc;
+  background: var(--status-dot);
+  box-shadow: 0 0 12px var(--status-glow);
 }
 
-.availability .pulse {
-  animation: opportunityBlink 1.25s ease-in-out infinite;
+.availability[hidden] {
+  display: none;
+}
+
+/* Status indicators blink without shifting their labels. */
+.availability .pulse,
+.project-status .pulse,
+.project-status .live-dot {
+  animation: opportunityBlink 1.4s ease-in-out infinite;
 }
 
 .eyebrow {
@@ -265,14 +324,15 @@ img {
 }
 
 .hero h1 {
-  font: 700 clamp(45px, 6vw, 76px)/1.02 var(--display);
-  letter-spacing: -.055em;
+  font: 700 clamp(40px, 5.6vw, 72px)/1.1 var(--display);
+  letter-spacing: -.045em;
 }
 
 .name-line {
   font-size: 1em;
   font-weight: 700;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .name-line em {
@@ -568,6 +628,7 @@ img {
   flex: 0 0 24px;
   object-fit: contain;
   filter: drop-shadow(0 0 6px rgba(34, 217, 238, .65));
+  animation: profileHeartBlink 1.6s ease-in-out infinite;
 }
 
 .profile-details-copy p {
@@ -580,6 +641,7 @@ img {
   display: inline;
   padding-inline: 3px;
   color: var(--cyan);
+  animation: profileDotBlink 1.6s ease-in-out infinite;
 }
 
 .profile-card-arrow {
@@ -787,7 +849,7 @@ img {
   display: block;
   margin-bottom: 10px;
   color: var(--cyan);
-  font: 700 60px Georgia;
+  font: 700 60px var(--display);
   line-height: .6;
 }
 
@@ -1366,8 +1428,14 @@ img {
   width: 34px;
   height: 34px;
   border-radius: 10px;
+  flex: 0 0 34px;
   color: var(--cyan);
   background: #22d9ee16;
+}
+
+.column-title > span > i {
+  font-size: 15px;
+  line-height: 1;
 }
 
 .timeline {
@@ -1632,22 +1700,29 @@ img {
   height: 42px;
   flex: 0 0 42px;
   padding: 0;
-  border: 0;
-  border-radius: 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
   color: var(--cyan);
-  background: transparent;
-  font-size: 34px;
-  font-weight: 900;
+  background: var(--panel);
+  font-size: 17px;
   line-height: 1;
-  transition: transform .22s, color .22s;
+  transition: background .22s, color .22s, border-color .22s, box-shadow .22s;
+}
+
+.archive-back > i {
+  line-height: 1;
+  transition: transform .22s;
 }
 
 .archive-back:hover {
-  border: 0;
-  color: #fff;
-  background: transparent;
-  box-shadow: none;
-  transform: translateX(-4px);
+  border-color: var(--cyan);
+  color: var(--bg);
+  background: var(--cyan);
+  box-shadow: var(--shadow);
+}
+
+.archive-back:hover > i {
+  transform: translateX(-2px);
 }
 
 .archive-back:focus-visible {
@@ -1994,27 +2069,38 @@ img {
    SCROLL REVEAL & CURSOR
 ========================================= */
 
-.reveal {
+/* Blur + stagger: only observed cards become pending. Content stays visible
+   without JavaScript, and no large enclosing panel is blurred with its children. */
+.scroll-reveal-pending {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity .7s ease, transform .7s ease;
-  will-change: opacity, transform;
+  filter: blur(7px);
+  transform: translate3d(0, 18px, 0);
 }
 
-.reveal.visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+.scroll-reveal-entering {
+  animation: blueHeartBlurStagger 720ms cubic-bezier(.19, 1, .22, 1) var(--scroll-reveal-delay, 0ms) both;
 }
 
-.hero .reveal {
+@keyframes blueHeartBlurStagger {
+  from {
+    opacity: 0;
+    filter: blur(7px);
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Focus should remain readable even if it arrives during the stagger delay. */
+.scroll-reveal-pending:focus-within,
+.scroll-reveal-entering:focus-within {
   opacity: 1;
+  filter: none;
   transform: none;
-}
-
-#skills .skill-meter-grid,
-#skills .skill-meter-grid.reveal {
-  opacity: 1;
-  transform: none;
+  animation: none;
 }
 
 .cursor-glow {
@@ -2060,14 +2146,33 @@ img {
   100% {
     opacity: 1;
     transform: scale(1);
-    box-shadow: 0 0 7px #00e3bc, 0 0 14px #00e3bc;
+    box-shadow: 0 0 7px var(--status-glow), 0 0 14px var(--status-glow);
   }
 
   50% {
-    opacity: .28;
-    transform: scale(.72);
-    box-shadow: 0 0 2px #00e3bc;
+    opacity: .20;
+    transform: scale(.76);
+    box-shadow: 0 0 2px var(--status-glow);
   }
+}
+
+/* The profile logo and tiny separator pulse gently in place. */
+@keyframes profileHeartBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 0 6px rgba(34, 217, 238, .75));
+  }
+  50% {
+    opacity: .32;
+    transform: scale(.92);
+    filter: drop-shadow(0 0 2px rgba(34, 217, 238, .3));
+  }
+}
+
+@keyframes profileDotBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .25; }
 }
 
 @keyframes decorCrossFloat {
@@ -2294,7 +2399,7 @@ img {
   }
 
   .hero h1 {
-    font-size: clamp(43px, 11vw, 65px);
+    font-size: clamp(32px, 9.6vw, 60px);
   }
 
   .hero-description {
@@ -2803,9 +2908,12 @@ img {
     transition: none !important;
   }
 
-  .reveal {
+  .scroll-reveal-pending,
+  .scroll-reveal-entering {
     opacity: 1;
+    filter: none;
     transform: none;
+    animation: none !important;
   }
 
   .meter-track span {
@@ -2828,7 +2936,11 @@ img {
     transition: none;
   }
 
-  .availability .pulse {
+  .availability .pulse,
+  .project-status .pulse,
+  .project-status .live-dot,
+  .profile-name-heart,
+  .profile-details-copy .profile-dot {
     animation: none;
   }
 

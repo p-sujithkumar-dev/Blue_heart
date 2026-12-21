@@ -1,0 +1,22 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../asset"
+		},
+		{
+			"path": "../data"
+		},
+		{
+			"path": "../pages"
+		},
+		{
+			"path": "../Scripts"
+		},
+		{
+			"path": "../Style"
+		}
+	]
+}

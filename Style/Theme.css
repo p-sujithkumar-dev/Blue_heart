@@ -239,7 +239,10 @@ html[data-theme="light"] .cursor-glow { background: rgba(0, 140, 205, .055); }
 .butterfly-field {
   position: fixed;
   inset: 0;
+  width: 100%;
+  max-width: 100%;
   overflow: hidden;
+  contain: strict;
   z-index: -1;
   pointer-events: none;
   user-select: none;

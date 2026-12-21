@@ -1,25 +1,25 @@
 {
   "enabled": true,
-  "count": 6,
+  "count": 12,
   "mobileCount": 7,
-  "movementSpeed": 0.5,
+  "movementSpeed": 1,
   "wingSpeed": 1,
   "movementDistance": 1,
   "size": {
-    "min": 12,
-    "max": 24
+    "min": 18,
+    "max": 28
   },
   "opacity": 0.82,
   "glowIntensity": 1,
   "flight": {
     "mode": "pingPong",
     "autoRotate": true,
-    "legDuration": 10,
-    "turnDuration": 0.45,
+    "legDuration": 4.2,
+    "turnDuration": 0.38,
     "routes": [
       {
         "butterfly": 1,
-        "startDelay": 0.1,
+        "startDelay": 0.0,
         "reachPoints": [
           {
             "x": 5,
@@ -45,7 +45,7 @@
       },
       {
         "butterfly": 2,
-        "startDelay": 0.1,
+        "startDelay": 0.4,
         "reachPoints": [
           {
             "x": 92,
@@ -71,7 +71,7 @@
       },
       {
         "butterfly": 3,
-        "startDelay": 0.2,
+        "startDelay": 0.8,
         "reachPoints": [
           {
             "x": 76,

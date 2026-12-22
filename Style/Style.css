@@ -1889,6 +1889,12 @@ main > section {
 ========================================= */
 
 .contact-section {
+  --contact-grid-line: rgba(34, 217, 238, .075);
+  --contact-graph-opacity: .34;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
   margin-top: 100px;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -1897,7 +1903,39 @@ main > section {
     #041321;
 }
 
+/* Graph-paper grid, faded at the edges so the contact copy stays dominant. */
+.contact-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--contact-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--contact-grid-line) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 88%, transparent 100%);
+}
+
+/* Responsive abstract growth graph with a soft area fill and glowing points. */
+.contact-section::after {
+  content: "";
+  position: absolute;
+  inset: 8% -2% 5%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--contact-graph-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 360' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='area' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2322d9ee' stop-opacity='.25'/%3E%3Cstop offset='1' stop-color='%2322d9ee' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='glow' x='-20%25' y='-40%25' width='140%25' height='180%25'%3E%3CfeGaussianBlur stdDeviation='5' result='blur'/%3E%3CfeMerge%3E%3CfeMergeNode in='blur'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M0 300 C100 285 145 310 235 260 S385 190 475 225 S610 275 720 190 S875 95 970 150 S1115 210 1210 115 S1350 54 1440 75 L1440 360 L0 360 Z' fill='url(%23area)'/%3E%3Cpath d='M0 300 C100 285 145 310 235 260 S385 190 475 225 S610 275 720 190 S875 95 970 150 S1115 210 1210 115 S1350 54 1440 75' fill='none' stroke='%2322d9ee' stroke-width='2.4' stroke-linecap='round' filter='url(%23glow)'/%3E%3Cg fill='%23041321' stroke='%2322d9ee' stroke-width='2.2' filter='url(%23glow)'%3E%3Ccircle cx='235' cy='260' r='5'/%3E%3Ccircle cx='475' cy='225' r='5'/%3E%3Ccircle cx='720' cy='190' r='5'/%3E%3Ccircle cx='970' cy='150' r='5'/%3E%3Ccircle cx='1210' cy='115' r='5'/%3E%3Ccircle cx='1390' cy='65' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  filter: drop-shadow(0 0 18px rgba(34, 217, 238, .18));
+}
+
 .contact-inner {
+  position: relative;
+  z-index: 1;
   padding-top: 75px;
   padding-bottom: 65px;
   text-align: center;
@@ -2613,6 +2651,20 @@ main > section {
   }
 
   /* Contact */
+
+  .contact-section {
+    --contact-graph-opacity: .24;
+  }
+
+  .contact-section::before {
+    background-size: 34px 34px;
+  }
+
+  .contact-section::after {
+    inset: 15% -45% 8%;
+    background-size: 155% 100%;
+    background-position: center bottom;
+  }
 
   .contact-inner {
     padding-top: 55px;

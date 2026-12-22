@@ -187,7 +187,12 @@ html[data-theme="light"] .archive-back { background: #eaf4fb; }
 html[data-theme="light"] .archive-back:hover { color: #fff; background: var(--cyan); }
 
 html[data-theme="light"] .contact-section {
+  --contact-grid-line: rgba(0, 66, 99, .16);
+  --contact-graph-opacity: .32;
   background: radial-gradient(ellipse at 50% 100%, #d7effc, transparent 70%), #f1f8fd;
+}
+html[data-theme="light"] .contact-section::after {
+  filter: brightness(.52) saturate(1.35) drop-shadow(0 0 10px rgba(0, 62, 96, .18));
 }
 html[data-theme="light"] .page-loader {
   background: radial-gradient(circle at center, #d7f4ff, transparent 42%), #f7fbff;

@@ -37,8 +37,8 @@
       "publisher": "Smart Techies 2025",
       "year": "2025",
       "url": "",
-      "featured": false,
-      "image": "asset/image/achievement_thumbnails/achievement.png"
+      "featured": true,
+      "image": "asset/image/achievement_thumbnails/Smart_Techies_2025_SIMS.jpg"
     },
     {
       "enabled": true,
@@ -47,8 +47,8 @@
       "publisher": "Arul Anandar College",
       "year": "2025",
       "url": "",
-      "featured": false,
-      "image": "asset/image/achievement_thumbnails/achievement.png"
+      "featured": true,
+      "image": "asset/image/achievement_thumbnails/Smart_Techies_2025.jpg"
     },
     {
       "enabled": true,

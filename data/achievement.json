@@ -29,6 +29,56 @@
       "url": "https://lnkd.in/p/gQv7-yCi",
       "featured": true,
       "image": "asset/image/achievement_thumbnails/Smart_Robotics_IoT_Systems.jpg"
+    },
+    {
+      "enabled": true,
+      "title": "AAC Student Data Management",
+      "description": "Received a Certificate of Appreciation for demonstrating innovation and problem-solving skills through the AAC Student Data Management project during Smart Techies 2025.",
+      "publisher": "Smart Techies 2025",
+      "year": "2025",
+      "url": "",
+      "featured": false,
+      "image": "asset/image/achievement_thumbnails/achievement.png"
+    },
+    {
+      "enabled": true,
+      "title": "Smart Techies 2025 – Quiz Competition",
+      "description": "Secured second prize in the Quiz Competition conducted during Smart Techies 2025 at Arul Anandar College.",
+      "publisher": "Arul Anandar College",
+      "year": "2025",
+      "url": "",
+      "featured": false,
+      "image": "asset/image/achievement_thumbnails/achievement.png"
+    },
+    {
+      "enabled": true,
+      "title": "DIGITS’24 – Paper Presentation",
+      "description": "Won a prize in the Paper Presentation competition at DIGITS’24, a state-level inter-collegiate technical competition held in September 2024.",
+      "publisher": "DIGITS’24",
+      "year": "2024",
+      "url": "",
+      "featured": false,
+      "image": "asset/image/achievement_thumbnails/achievement.png"
+    },
+    {
+      "enabled": true,
+      "title": "International Conference on AI",
+      "description": "Participated in a paper presentation at the International Conference on Impact of Artificial Intelligence in Sports and Computing in February 2026.",
+      "publisher": "International Conference on Impact of AI in Sports and Computing",
+      "year": "2026",
+      "url": "",
+      "featured": false,
+      "image": "asset/image/achievement_thumbnails/achievement.png"
+    },
+    {
+      "enabled": true,
+      "title": "Information Literacy and Cyber Safety Workshop",
+      "description": "Received a Certificate of Appreciation for volunteering at the Information Literacy and Cyber Safety Workshop in November 2025.",
+      "publisher": "",
+      "year": "2025",
+      "url": "",
+      "featured": false,
+      "image": "asset/image/achievement_thumbnails/achievement.png"
     }
   ]
 }

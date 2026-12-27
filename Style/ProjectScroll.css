@@ -1,0 +1,126 @@
+/* Blue Heart: auto-scrolling home project rail.
+   Load AFTER the portfolio's regular stylesheet. */
+#projects .home-project-grid.project-scroll-active,
+.home-project-grid.project-scroll-active[data-project-scroll-home] {
+  display: flex !important;
+  grid-template-columns: none !important;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--project-scroll-gap, 18px) !important;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0 12px;
+  margin-inline: 0;
+  scroll-behavior: auto !important;
+  scroll-snap-type: none !important;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cyan, #22d9ee) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+#projects .home-project-grid.project-scroll-active > .project-card,
+.home-project-grid.project-scroll-active[data-project-scroll-home] > .project-card {
+  flex: 0 0 var(--project-scroll-card-width, 300px) !important;
+  width: var(--project-scroll-card-width, 300px) !important;
+  max-width: var(--project-scroll-card-width, 300px) !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: auto !important;
+  min-height: 0 !important;
+  opacity: 1;
+  transform: none;
+  scroll-snap-align: none;
+}
+#projects .home-project-grid.project-scroll-active .project-art,
+.home-project-grid.project-scroll-active[data-project-scroll-home] .project-art {
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 9;
+  flex: 0 0 auto;
+}
+.home-project-grid.project-scroll-active .project-cover-image {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+.home-project-grid.project-scroll-active .project-info {
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.home-project-grid.project-scroll-active .project-info,
+.home-project-grid.project-scroll-active .tags {
+  overflow-wrap: anywhere;
+}
+.home-project-grid.project-scroll-active .project-actions {
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+.home-project-grid.project-scroll-active .reveal {
+  opacity: 1;
+  transform: none;
+}
+.project-scroll-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+.project-scroll-controls[hidden] { display: none !important; }
+.project-scroll-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 9px 13px;
+  border: 1px solid var(--line, rgba(34, 217, 238, .24));
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.project-scroll-control:hover:not(:disabled) {
+  border-color: var(--cyan, #22d9ee);
+  color: var(--cyan, #22d9ee);
+}
+.project-scroll-control:focus-visible {
+  outline: 2px solid var(--cyan, #22d9ee);
+  outline-offset: 3px;
+}
+.project-scroll-control:disabled { opacity: .45; cursor: default; }
+.project-scroll-control .ps-arrow { font-size: 19px; line-height: 1; }
+@media (max-width: 600px) {
+  .project-scroll-controls { gap: 6px; margin-bottom: 8px; }
+  .project-scroll-control { padding-inline: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-scroll-active { scroll-behavior: auto !important; }
+  .project-scroll-control { transition: none !important; }
+}
+
+/* The current Blue Heart script has blur-stagger reveal classes.
+   A moving rail must not wait for viewport-entry animations. */
+.home-project-grid.project-scroll-active > .project-card,
+.home-project-grid.project-scroll-active > .project-card.reveal,
+.home-project-grid.project-scroll-active > .scroll-reveal-pending,
+.home-project-grid.project-scroll-active > .scroll-reveal-entering {
+  opacity: 1 !important;
+  visibility: visible !important;
+  filter: none !important;
+  animation: none !important;
+  transform: none !important;
+}

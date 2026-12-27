@@ -1,0 +1,77 @@
+{
+  "projects": {
+    "enabled": true,
+    "autoPlay": true,
+    "direction": "right-to-left",
+    "speed": 40,
+    "gap": 18,
+    "loop": true,
+    "pauseOnHover": true,
+    "resumeDelay": 1800,
+    "showControls": true,
+    "cardsPerView": {
+      "desktop": 3,
+      "tablet": 2,
+      "mobile": 1.1
+    },
+    "animation": "coverflow",
+    "interval": 4000,
+    "duration": 750
+  },
+  "certificates": {
+    "enabled": true,
+    "autoPlay": true,
+    "direction": "bottom-to-top",
+    "speed": 28,
+    "gap": 10,
+    "loop": true,
+    "pauseOnHover": true,
+    "resumeDelay": 1800,
+    "showControls": true,
+    "includeAdditional": true,
+    "visibleCards": {
+      "desktop": 3,
+      "mobile": 2.5
+    },
+    "animation": "coverflow",
+    "interval": 4000,
+    "duration": 750
+  },
+  "internship": {
+    "enabled": true,
+    "autoPlay": true,
+    "direction": "bottom-to-top",
+    "speed": 24,
+    "gap": 12,
+    "loop": true,
+    "pauseOnHover": true,
+    "resumeDelay": 1800,
+    "showControls": true,
+    "visibleCards": {
+      "desktop": 3,
+      "mobile": 1.5
+    },
+    "animation": "journey",
+    "interval": 4500,
+    "duration": 600,
+    "timelineCards": 3
+  },
+  "achievement": {
+    "enabled": true,
+    "autoPlay": true,
+    "direction": "bottom-to-top",
+    "speed": 24,
+    "gap": 12,
+    "loop": true,
+    "pauseOnHover": true,
+    "resumeDelay": 1800,
+    "showControls": true,
+    "visibleCards": {
+      "desktop": 3,
+      "mobile": 1.5
+    },
+    "animation": "stacked",
+    "interval": 3800,
+    "duration": 650
+  }
+}

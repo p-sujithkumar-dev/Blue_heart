@@ -293,6 +293,11 @@ function initializeReveal() {
     });
 
     $$(revealSelector).forEach(element => {
+        // The project rail handles its own visible cards and visual copies.
+        if (element.closest('.project-scroll-active, [data-project-scroll-clone], .certificate-scroll-active, [data-certificate-scroll-clone], .recognition-motion')) {
+            finishReveal(element);
+            return;
+        }
         if (
             revealRegistered.has(element) ||
             element.closest('.hero, [hidden]') ||
@@ -762,7 +767,7 @@ function initializeSkills() {
    14. PROJECTS SECTION
 ===================================================== */
 
-function createProjectCard(item, index, isArchive = false) {
+function createProjectCard(item, index, isArchive = false, fullDetails = false) {
     const title = escapeHTML(item.title || 'Project');
 
     const rawLink = item.link || '#contact';
@@ -770,7 +775,7 @@ function createProjectCard(item, index, isArchive = false) {
     const resolvedLink =
         isArchive && rawLink.startsWith('#')
             ? `${SITE_ROOT}index.html${rawLink}`
-            : rawLink;
+            : sitePath(rawLink);
 
     const link = escapeHTML(resolvedLink);
 
@@ -826,8 +831,31 @@ function createProjectCard(item, index, isArchive = false) {
             </div>
         `;
 
+    // Only the homepage display is compact. The archive and modal keep
+    // all original details, technologies and project links.
+    if (!isArchive && !fullDetails) {
+        const preview = escapeHTML(item.shortDescription || item.description || '');
+        return `
+            <article class="project-card project-card-compact reveal">
+                <div class="project-art">${projectArt}</div>
+                <div class="project-info">
+                    <h3>${title}</h3>
+                    ${preview ? `<p class="project-preview-text">${preview}</p>` : ''}
+                    <div class="project-actions">
+                        <button type="button" class="project-more-button"
+                            data-project-details="${index}"
+                            aria-haspopup="dialog"
+                            aria-label="Show more about ${title}">
+                            Show More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </article>
+        `;
+    }
+
     return `
-        <article class="project-card ${isArchive ? 'archive-project-card' : 'reveal'}">
+        <article class="project-card ${fullDetails ? 'project-modal-card' : 'archive-project-card'}">
 
             <div class="project-art">
 
@@ -888,6 +916,113 @@ function createProjectCard(item, index, isArchive = false) {
 }
 
 
+/* =====================================================
+   PROJECT DETAIL POPUP
+   Uses the same project JSON; no separate page or new JSON.
+===================================================== */
+
+let activeHomeProjectRail = null;
+let activeProjectDetails = [];
+let projectDetailsDialog = null;
+let projectDetailsReturnFocus = null;
+let projectDetailsPointerOpened = false;
+const projectDetailsBound = new WeakSet();
+
+function ensureProjectDetailsDialog() {
+    if (projectDetailsDialog) return projectDetailsDialog;
+
+    const dialog = document.createElement('dialog');
+    dialog.className = 'project-detail-dialog';
+    dialog.setAttribute('aria-labelledby', 'project-detail-title');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.innerHTML = `
+        <div class="project-dialog-header">
+            <span class="project-dialog-label">Project details</span>
+            <button type="button" class="project-dialog-close"
+                aria-label="Close project details" autofocus>
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                <span class="project-dialog-close-label">Close</span>
+            </button>
+        </div>
+        <div class="project-dialog-content" data-project-detail-body></div>
+    `;
+
+    document.body.append(dialog);
+    projectDetailsDialog = dialog;
+    let pointerStartedOnBackdrop = false;
+    const close = () => {
+        if (dialog.open) dialog.close();
+    };
+    dialog.querySelector('.project-dialog-close').addEventListener('click', close);
+    dialog.addEventListener('pointerdown', event => {
+        const rect = dialog.getBoundingClientRect();
+        pointerStartedOnBackdrop = event.target === dialog &&
+            (event.clientX < rect.left || event.clientX > rect.right ||
+             event.clientY < rect.top || event.clientY > rect.bottom);
+    });
+    dialog.addEventListener('click', event => {
+        const rect = dialog.getBoundingClientRect();
+        const outside = event.target === dialog &&
+            (event.clientX < rect.left || event.clientX > rect.right ||
+             event.clientY < rect.top || event.clientY > rect.bottom);
+        if (outside && pointerStartedOnBackdrop) close();
+        pointerStartedOnBackdrop = false;
+    });
+    // Native modal dialogs implement Escape, focus trapping and background inertness.
+    dialog.addEventListener('close', () => {
+        document.documentElement.classList.remove('project-detail-open');
+        const target = projectDetailsReturnFocus;
+        projectDetailsReturnFocus = null;
+        if (target?.isConnected) target.focus({ preventScroll: true });
+        activeHomeProjectRail?.setDialogOpen(false, projectDetailsPointerOpened);
+        projectDetailsPointerOpened = false;
+    });
+    return dialog;
+}
+
+function showProjectDetails(index, trigger, pointerOpened = false) {
+    if (!Number.isInteger(index) || index < 0 || index >= activeProjectDetails.length) return;
+    const item = activeProjectDetails[index];
+    const dialog = ensureProjectDetailsDialog();
+    if (dialog.open) return;
+    const body = dialog.querySelector('[data-project-detail-body]');
+    body.innerHTML = createProjectCard(item, index, false, true);
+    const heading = body.querySelector('h3');
+    if (heading) heading.id = 'project-detail-title';
+    // Keep return focus on a real, non-cloned trigger for keyboard navigation.
+    const grid = trigger.closest('.home-project-grid');
+    const original = grid?.querySelector(
+        `:scope > .project-card:not([data-project-scroll-clone]) [data-project-details="${index}"]`
+    );
+    projectDetailsReturnFocus = original || trigger;
+    projectDetailsPointerOpened = pointerOpened;
+    activeHomeProjectRail?.setDialogOpen(true);
+    document.documentElement.classList.add('project-detail-open');
+    try {
+        dialog.showModal();
+        dialog.scrollTop = 0;
+    } catch (error) {
+        document.documentElement.classList.remove('project-detail-open');
+        activeHomeProjectRail?.setDialogOpen(false, pointerOpened);
+        // Do not leave the project inaccessible on an older unsupported browser.
+        const link = body.querySelector('.project-actions a');
+        if (link?.href) window.location.href = link.href;
+        else console.warn('Unable to open project details.', error);
+    }
+}
+
+function bindProjectDetails(container) {
+    if (projectDetailsBound.has(container)) return;
+    projectDetailsBound.add(container);
+    // Event delegation also works for the rail's repeated visual copies.
+    container.addEventListener('click', event => {
+        const trigger = event.target.closest?.('[data-project-details]');
+        if (!trigger || !container.contains(trigger)) return;
+        event.preventDefault();
+        showProjectDetails(Number(trigger.dataset.projectDetails), trigger, event.detail > 0);
+    });
+}
+
 function initializeProjects() {
     const container = $('[data-project-list]');
 
@@ -899,11 +1034,16 @@ function initializeProjects() {
     const isArchive =
         document.body.dataset.archive === 'projects';
 
-    const visibleProjects = isArchive
-        ? projects
-        : projects
-            .filter(item => item.featured !== false)
-            .slice(0, 3);
+    // There is no separate View All Projects navigation now.
+    // Keep every enabled project on the home page, in JSON order.
+    const visibleProjects = projects;
+    if (!isArchive) {
+        activeProjectDetails = visibleProjects;
+        bindProjectDetails(container);
+    }
+    const scrollConfig = recognitionMotion.normalize(portfolioData.projectScroll, 'project');
+    activeHomeProjectRail?.dispose();
+    activeHomeProjectRail = null;
 
     if (!isArchive) {
         const columnCount = Math.max(
@@ -923,6 +1063,14 @@ function initializeProjects() {
         '[data-project-note]',
         portfolioData.projects?.note || ''
     );
+
+    // Start after the original project cards have been rendered.
+    // Archives are deliberately excluded.
+    if (!document.body.dataset.archive && scrollConfig.enabled && visibleProjects.length > 1) {
+        activeHomeProjectRail = scrollConfig.animation === 'horizontal'
+            ? homeProjectScroll.mount(container, scrollConfig)
+            : recognitionMotion.mount(container, scrollConfig, 'project', true);
+    }
 
     initializeReveal();
 }
@@ -1024,21 +1172,36 @@ function createCertificateCard(item) {
 }
 
 
+let activeCertificateRail = null;
+
 function initializeCertificates() {
     const featuredItems = safeArray(
         portfolioData.certificates?.featured
-    );
+    ).filter(item => item && item.enabled !== false);
 
     const additionalItems = safeArray(
         portfolioData.certificates?.additional
-    );
+    ).filter(item => item && item.enabled !== false);
 
     const featured = $('[data-featured-certificates]');
+    const config = recognitionMotion.normalize(portfolioData.certificateScroll, 'certificate');
+
+    activeCertificateRail?.dispose();
+    activeCertificateRail = null;
 
     if (featured) {
-        featured.innerHTML = featuredItems
-            .map(createCertificateCard)
-            .join('');
+        // When the vertical rail is enabled, it can include both certificate groups.
+        // Disabling scrolling restores the original featured-only home list.
+        const homeItems = config.enabled && config.includeAdditional
+            ? [...featuredItems, ...additionalItems]
+            : featuredItems;
+        featured.innerHTML = homeItems.map(createCertificateCard).join('');
+
+        if (!document.body.dataset.archive && config.enabled && homeItems.length) {
+            activeCertificateRail = config.animation === 'vertical'
+                ? (homeItems.length > 1 ? certificateScroll.mount(featured, config) : null)
+                : recognitionMotion.mount(featured, config, 'certificate', homeItems.length > 1);
+        }
     }
 
     const archive = $('[data-certificate-list]');
@@ -1250,55 +1413,44 @@ function renderExperienceArchive() {
 }
 
 
-/* Homepage internship cards */
+/* Homepage experience cards: auto-scroll only when more than 3 enabled entries. */
+const activeExperienceRails = new Map();
 
-function initializeInternship() {
-    const items = normalizeItems(
-        portfolioData.internship
-    );
+function initializeExperienceSection(type, settings, createCard) {
+    const items = normalizeItems(portfolioData[type]);
+    const { featured, archive } = getFeaturedAndArchive(items);
+    const section = $(`[data-${type}-section]`);
+    const list = $(`[data-${type}-list]`);
+    const config = recognitionMotion.normalize(settings, type);
 
-    const { featured } = getFeaturedAndArchive(items);
+    activeExperienceRails.get(type)?.dispose();
+    activeExperienceRails.delete(type);
 
-    const section = $('[data-internship-section]');
-    const list = $('[data-internship-list]');
+    if (section) section.hidden = archive.length === 0;
+    if (!list) return;
 
-    if (section) {
-        section.hidden = items.filter(
-            item => item && item.enabled !== false
-        ).length === 0;
-    }
+    const enabled = !document.body.dataset.archive && config.enabled;
+    const shouldScroll = enabled && archive.length > 3;
+    // With scrolling enabled, include all enabled records, even non-featured ones.
+    // When disabled, retain the original featured-only home view.
+    const homeItems = enabled ? archive : featured;
 
-    if (list) {
-        list.innerHTML = featured
-            .map(createInternshipCard)
-            .join('');
+    list.innerHTML = homeItems.map(createCard).join('');
+
+    if (shouldScroll || (enabled && archive.length && ['timeline', 'journey'].includes(config.animation))) {
+        const controller = config.animation === 'vertical'
+            ? certificateScroll.mount(list, config, type)
+            : recognitionMotion.mount(list, config, type, shouldScroll);
+        if (controller) activeExperienceRails.set(type, controller);
     }
 }
 
-
-/* Homepage achievement cards */
+function initializeInternship() {
+    initializeExperienceSection('internship', portfolioData.internshipScroll, createInternshipCard);
+}
 
 function initializeAchievement() {
-    const items = normalizeItems(
-        portfolioData.achievement
-    );
-
-    const { featured } = getFeaturedAndArchive(items);
-
-    const section = $('[data-achievement-section]');
-    const list = $('[data-achievement-list]');
-
-    if (section) {
-        section.hidden = items.filter(
-            item => item && item.enabled !== false
-        ).length === 0;
-    }
-
-    if (list) {
-        list.innerHTML = featured
-            .map(createAchievementCard)
-            .join('');
-    }
+    initializeExperienceSection('achievement', portfolioData.achievementScroll, createAchievementCard);
 }
 
 
@@ -1432,6 +1584,969 @@ async function initializeGitHub() {
 
 
 /* =====================================================
+   HOME PROJECT AUTO-SCROLL (JSON CONTROLLED)
+   Existing Script.js — no additional JavaScript file.
+===================================================== */
+
+const homeProjectScroll = (() => {
+  'use strict';
+  // Mark the built-in controller so the obsolete standalone patch
+  // will not create another rail if it is loaded afterwards.
+  window.__blueHeartProjectScroll = true;
+  const defaults = {
+    enabled: true, autoPlay: true, direction: 'right-to-left', speed: 40,
+    gap: 18, loop: true, pauseOnHover: true, resumeDelay: 1800,
+    showControls: true, cardsPerView: { desktop: 3, tablet: 2, mobile: 1.1 }
+  };
+  const clamp = (number, lower, upper) => Math.min(upper, Math.max(lower, number));
+  const number = (value, fallback, min, max) =>
+    typeof value === 'number' && Number.isFinite(value) ? clamp(value, min, max) : fallback;
+  const bool = (value, fallback) => typeof value === 'boolean' ? value : fallback;
+  function normalize(raw) {
+    raw = raw && typeof raw === 'object' ? raw : {};
+    const sizes = raw.cardsPerView && typeof raw.cardsPerView === 'object' ? raw.cardsPerView : {};
+    return {
+      enabled: bool(raw.enabled, defaults.enabled),
+      autoPlay: bool(raw.autoPlay, defaults.autoPlay),
+      direction: raw.direction === 'left-to-right' ? 'left-to-right' : 'right-to-left',
+      speed: number(raw.speed, defaults.speed, 1, 240),
+      gap: number(raw.gap, defaults.gap, 0, 48),
+      loop: bool(raw.loop, defaults.loop),
+      pauseOnHover: bool(raw.pauseOnHover, defaults.pauseOnHover),
+      resumeDelay: number(raw.resumeDelay, defaults.resumeDelay, 0, 15000),
+      showControls: bool(raw.showControls, defaults.showControls),
+      cardsPerView: {
+        desktop: number(sizes.desktop, 3, 1, 6),
+        tablet: number(sizes.tablet, 2, 1, 4),
+        mobile: number(sizes.mobile, 1.1, 1, 2)
+      }
+    };
+  }
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const cloneSelector = '[data-project-scroll-clone]';
+  const originalCards = grid => Array.from(grid.children)
+    .filter(card => card.matches('.project-card') && !card.matches(cloneSelector));
+  const modulo = (value, cycle) => ((value % cycle) + cycle) % cycle;
+
+  function mount(grid, config) {
+    let motionPaused = !config.autoPlay || reduced.matches;
+    let dialogOpen = false;
+    let hover = false, focus = false, pointerHeld = false, showing = true;
+    let resumeAt = 0, lastTime = 0, carry = 0, cycle = 0;
+    let frame = 0, rebuildId = 0, initialized = false, available = false, stoppedAtEdge = false;
+    let disposed = false;
+    const listeners = [];
+    const listen = (el, event, handler, options) => {
+      el.addEventListener(event, handler, options);
+      listeners.push(() => el.removeEventListener(event, handler, options));
+    };
+    const wrap = document.createElement('div');
+    wrap.className = 'project-scroll-controls';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Project carousel controls');
+    wrap.hidden = !config.showControls;
+    function control(label, text, arrow = false) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'project-scroll-control';
+      button.setAttribute('aria-label', label);
+      if (arrow) {
+        const span = document.createElement('span');
+        span.className = 'ps-arrow'; span.setAttribute('aria-hidden', 'true');
+        span.textContent = text; button.append(span);
+      } else button.textContent = text;
+      return button;
+    }
+    const previous = control('Previous project', '←', true);
+    const toggle = control('Pause automatic project scrolling', 'Pause');
+    const next = control('Next project', '→', true);
+    wrap.append(previous, toggle, next);
+    grid.before(wrap);
+    grid.classList.add('project-scroll-active');
+    grid.setAttribute('data-project-scroll-home', '');
+    const addedTabIndex = !grid.hasAttribute('tabindex');
+    if (addedTabIndex) grid.tabIndex = 0;
+    const addedAria = !grid.hasAttribute('aria-label');
+    if (addedAria) grid.setAttribute('aria-label', 'Projects, horizontally scrollable');
+
+    function updateControls() {
+      toggle.textContent = motionPaused || stoppedAtEdge ? 'Play' : 'Pause';
+      toggle.setAttribute('aria-label', motionPaused || stoppedAtEdge
+        ? 'Play automatic project scrolling' : 'Pause automatic project scrolling');
+      toggle.disabled = !available;
+      previous.disabled = !available;
+      next.disabled = !available;
+      wrap.hidden = !config.showControls || !available;
+    }
+    function makeClone(original) {
+      const clone = original.cloneNode(true);
+      clone.setAttribute('data-project-scroll-clone', '');
+      clone.setAttribute('aria-hidden', 'true');
+      clone.classList.remove('reveal', 'scroll-reveal-pending', 'scroll-reveal-entering');
+      clone.style.removeProperty('--scroll-reveal-delay');
+      clone.removeAttribute('id');
+      clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      // Repeated visuals do not create duplicate keyboard tab stops.
+      const interactive = 'a, button, input, select, textarea, [tabindex], [contenteditable]';
+      if (clone.matches(interactive)) clone.tabIndex = -1;
+      clone.querySelectorAll(interactive).forEach(el => { el.tabIndex = -1; });
+      return clone;
+    }
+    const maxScroll = () => Math.max(0, grid.scrollWidth - grid.clientWidth);
+    function rebuild() {
+      rebuildId = 0;
+      if (disposed || !grid.isConnected) return;
+      const cards = originalCards(grid);
+      cards.forEach(card => finishReveal(card));
+      const width = grid.clientWidth;
+      if (!width) return;
+      const oldCycle = cycle;
+      const oldPosition = grid.scrollLeft;
+      grid.querySelectorAll(':scope > ' + cloneSelector).forEach(clone => clone.remove());
+      const requested = window.innerWidth <= 600 ? config.cardsPerView.mobile
+        : window.innerWidth <= 980 ? config.cardsPerView.tablet : config.cardsPerView.desktop;
+      const perView = Math.max(1, Math.min(requested, cards.length || 1));
+      const cardWidth = Math.max(1, (width - config.gap * (perView - 1)) / perView);
+      grid.style.setProperty('--project-scroll-card-width', cardWidth + 'px');
+      grid.style.setProperty('--project-scroll-gap', config.gap + 'px');
+      cycle = 0;
+      if (config.loop && cards.length > 1) {
+        const fragment = document.createDocumentFragment();
+        cards.forEach(card => fragment.append(makeClone(card)));
+        grid.append(fragment);
+        const copy = grid.querySelector(':scope > ' + cloneSelector);
+        if (copy) cycle = copy.getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+      }
+      available = cards.length > 1 && maxScroll() > 1;
+      stoppedAtEdge = false;
+      if (!initialized) {
+        grid.scrollLeft = config.direction === 'left-to-right' ? (cycle || maxScroll()) : 0;
+        initialized = cards.length > 0;
+      } else if (oldCycle && cycle) {
+        grid.scrollLeft = Math.min(maxScroll(), modulo(oldPosition, oldCycle) / oldCycle * cycle);
+      } else {
+        grid.scrollLeft = Math.min(oldPosition, maxScroll());
+      }
+      carry = 0;
+      updateControls();
+    }
+    function scheduleRebuild() {
+      if (!rebuildId) rebuildId = requestAnimationFrame(rebuild);
+    }
+    // The main portfolio may load or filter project cards asynchronously.
+    const changes = new MutationObserver(records => {
+      if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(node =>
+        node.nodeType === 1 && !node.matches(cloneSelector)))) scheduleRebuild();
+    });
+    changes.observe(grid, { childList: true });
+    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleRebuild) : null;
+    if (resize) resize.observe(grid);
+    listen(window, 'resize', scheduleRebuild);
+    const visibility = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+      showing = entries[0]?.isIntersecting ?? true;
+      lastTime = 0;
+    }, { threshold: 0 }) : null;
+    visibility?.observe(grid);
+
+    function hold() { resumeAt = performance.now() + config.resumeDelay; }
+    function step(sign) {
+      if (!available) return;
+      hold();
+      let position = grid.scrollLeft;
+      const first = originalCards(grid)[0];
+      const distance = (first?.getBoundingClientRect().width || 280) + config.gap;
+      if (cycle) {
+        if (sign > 0 && position + distance > maxScroll()) position = modulo(position, cycle);
+        if (sign < 0 && position - distance < 0) position = Math.min(maxScroll(), position + cycle);
+        grid.scrollLeft = position;
+      }
+      grid.scrollBy({ left: sign * distance, behavior: 'auto' });
+    }
+    listen(previous, 'click', () => step(-1));
+    listen(next, 'click', () => step(1));
+    listen(toggle, 'click', () => {
+      if (!available) return;
+      if (stoppedAtEdge) {
+        grid.scrollLeft = config.direction === 'left-to-right' ? maxScroll() : 0;
+        stoppedAtEdge = false;
+        motionPaused = false;
+      } else motionPaused = !motionPaused;
+      lastTime = 0; carry = 0; resumeAt = 0; updateControls();
+    });
+    listen(grid, 'pointerenter', event => {
+      if (config.pauseOnHover && event.pointerType === 'mouse') hover = true;
+    });
+    listen(grid, 'pointerleave', event => {
+      if (event.pointerType === 'mouse') { hover = false; hold(); }
+    });
+    listen(grid, 'pointerdown', () => { pointerHeld = true; });
+    const release = () => { if (pointerHeld) { pointerHeld = false; hold(); } };
+    listen(window, 'pointerup', release);
+    listen(window, 'pointercancel', release);
+    listen(window, 'blur', () => { hover = false; release(); });
+    listen(grid, 'wheel', event => {
+      if (event.deltaX || event.shiftKey) hold();
+    }, { passive: true });
+    listen(grid, 'focusin', () => { focus = true; });
+    listen(grid, 'focusout', event => {
+      if (!grid.contains(event.relatedTarget)) { focus = false; hold(); }
+    });
+    // Avoid putting mouse focus inside an aria-hidden repeated tile.
+    listen(grid, 'mousedown', event => {
+      if (event.target.closest(cloneSelector)) event.preventDefault();
+    });
+    listen(grid, 'keydown', event => {
+      if (event.target !== grid) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault(); step(event.key === 'ArrowRight' ? 1 : -1);
+      }
+    });
+    const reduceChanged = event => {
+      if (event.matches) { motionPaused = true; updateControls(); }
+    };
+    if (reduced.addEventListener) listen(reduced, 'change', reduceChanged);
+
+    function run(now) {
+      if (disposed) return;
+      const elapsed = lastTime ? Math.min(50, Math.max(0, now - lastTime)) : 0;
+      lastTime = now;
+      const paused = motionPaused || dialogOpen || stoppedAtEdge || !showing || document.hidden ||
+        hover || focus || pointerHeld || now < resumeAt || !available;
+      if (!paused && elapsed) {
+        const direction = config.direction === 'left-to-right' ? -1 : 1;
+        carry += config.speed * elapsed / 1000;
+        const pixels = Math.floor(carry);
+        if (pixels > 0) {
+          carry -= pixels;
+          const position = grid.scrollLeft + direction * pixels;
+          const max = maxScroll();
+          if (cycle) {
+            // Integer carry avoids subpixel rounding stalls at low speeds.
+            const boundary = Math.min(cycle, max);
+            const wrapped = boundary > 0 && (position >= boundary || position < 0)
+              ? modulo(position, boundary) : position;
+            grid.scrollLeft = Math.min(max, wrapped);
+          } else {
+            grid.scrollLeft = clamp(position, 0, max);
+            if ((direction > 0 && position >= max) || (direction < 0 && position <= 0)) {
+              stoppedAtEdge = true; updateControls();
+            }
+          }
+        }
+      } else carry = 0;
+      frame = requestAnimationFrame(run);
+    }
+    rebuild();
+    frame = requestAnimationFrame(run);
+    return {
+      setDialogOpen(isOpen, pointerOpened = false) {
+        dialogOpen = Boolean(isOpen);
+        lastTime = 0;
+        carry = 0;
+        if (!dialogOpen) {
+          hold();
+          // Pointer-opened dialogs should not leave the rail permanently
+          // paused merely because focus returned to the clicked card.
+          if (pointerOpened) focus = false;
+        }
+      },
+      dispose() {
+        disposed = true;
+        cancelAnimationFrame(frame); cancelAnimationFrame(rebuildId);
+        changes.disconnect(); resize?.disconnect(); visibility?.disconnect();
+        listeners.forEach(remove => remove());
+        grid.querySelectorAll(':scope > ' + cloneSelector).forEach(clone => clone.remove());
+        grid.classList.remove('project-scroll-active');
+        grid.removeAttribute('data-project-scroll-home');
+        grid.style.removeProperty('--project-scroll-card-width');
+        grid.style.removeProperty('--project-scroll-gap');
+        if (addedTabIndex) grid.removeAttribute('tabindex');
+        if (addedAria) grid.removeAttribute('aria-label');
+        wrap.remove();
+      }
+    };
+  }
+  return { normalize, mount };
+})();
+
+
+/* =====================================================
+   CERTIFICATE AUTO-SCROLL — VERTICAL RAIL
+===================================================== */
+const certificateScroll = (() => {
+  'use strict';
+  const defaults = {
+    enabled: true, autoPlay: true, direction: 'bottom-to-top', speed: 28,
+    gap: 10, loop: true, pauseOnHover: true, resumeDelay: 1800,
+    showControls: true, includeAdditional: true, visibleCards: { desktop: 3, mobile: 2.5 }
+  };
+  const clamp = (number, lower, upper) => Math.min(upper, Math.max(lower, number));
+  const number = (value, fallback, min, max) =>
+    typeof value === 'number' && Number.isFinite(value) ? clamp(value, min, max) : fallback;
+  const bool = (value, fallback) => typeof value === 'boolean' ? value : fallback;
+  function normalize(raw) {
+    raw = raw && typeof raw === 'object' ? raw : {};
+    const sizes = raw.visibleCards && typeof raw.visibleCards === 'object' ? raw.visibleCards : {};
+    return {
+      enabled: bool(raw.enabled, defaults.enabled),
+      autoPlay: bool(raw.autoPlay, defaults.autoPlay),
+      direction: raw.direction === 'top-to-bottom' ? 'top-to-bottom' : 'bottom-to-top',
+      speed: number(raw.speed, defaults.speed, 1, 240),
+      gap: number(raw.gap, defaults.gap, 0, 48),
+      loop: bool(raw.loop, defaults.loop),
+      pauseOnHover: bool(raw.pauseOnHover, defaults.pauseOnHover),
+      resumeDelay: number(raw.resumeDelay, defaults.resumeDelay, 0, 15000),
+      showControls: bool(raw.showControls, defaults.showControls),
+      includeAdditional: bool(raw.includeAdditional, defaults.includeAdditional),
+      visibleCards: {
+        desktop: number(sizes.desktop, 3, 1, 6),
+        mobile: number(sizes.mobile, 2.5, 1, 4)
+      }
+    };
+  }
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const cloneSelector = '[data-certificate-scroll-clone]';
+  const originalCards = grid => Array.from(grid.children)
+    .filter(card => card.matches('.cert-card') && !card.matches(cloneSelector));
+  const modulo = (value, cycle) => ((value % cycle) + cycle) % cycle;
+
+  function mount(grid, config, name = 'certificate') {
+    const label = name.charAt(0).toUpperCase() + name.slice(1);
+    let motionPaused = !config.autoPlay || reduced.matches;
+    let hover = false, focus = false, pointerHeld = false, showing = true;
+    let resumeAt = 0, lastTime = 0, carry = 0, cycle = 0;
+    let frame = 0, rebuildId = 0, initialized = false, available = false, stoppedAtEdge = false;
+    let disposed = false;
+    const listeners = [];
+    const listen = (el, event, handler, options) => {
+      el.addEventListener(event, handler, options);
+      listeners.push(() => el.removeEventListener(event, handler, options));
+    };
+    const wrap = document.createElement('div');
+    wrap.className = 'project-scroll-controls certificate-scroll-controls';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', `${label} carousel controls`);
+    wrap.hidden = !config.showControls;
+    function control(label, text, arrow = false) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'project-scroll-control';
+      button.setAttribute('aria-label', label);
+      if (arrow) {
+        const span = document.createElement('span');
+        span.className = 'ps-arrow'; span.setAttribute('aria-hidden', 'true');
+        span.textContent = text; button.append(span);
+      } else button.textContent = text;
+      return button;
+    }
+    const previous = control(`Previous ${name}`, '↑', true);
+    const toggle = control(`Pause automatic ${name} scrolling`, 'Pause');
+    const next = control(`Next ${name}`, '↓', true);
+    wrap.append(previous, toggle, next);
+    grid.before(wrap);
+    grid.classList.add('certificate-scroll-active');
+    grid.setAttribute('data-certificate-scroll-home', '');
+    const addedTabIndex = !grid.hasAttribute('tabindex');
+    if (addedTabIndex) grid.tabIndex = 0;
+    const addedAria = !grid.hasAttribute('aria-label');
+    if (addedAria) grid.setAttribute('aria-label', `${label}s, vertically scrollable`);
+
+    function updateControls() {
+      toggle.textContent = motionPaused || stoppedAtEdge ? 'Play' : 'Pause';
+      toggle.setAttribute('aria-label', motionPaused || stoppedAtEdge
+        ? `Play automatic ${name} scrolling` : `Pause automatic ${name} scrolling`);
+      toggle.disabled = !available;
+      previous.disabled = !available;
+      next.disabled = !available;
+      wrap.hidden = !config.showControls || !available;
+    }
+    function makeClone(original) {
+      const clone = original.cloneNode(true);
+      clone.setAttribute('data-certificate-scroll-clone', '');
+      clone.setAttribute('aria-hidden', 'true');
+      clone.classList.remove('reveal', 'scroll-reveal-pending', 'scroll-reveal-entering');
+      clone.style.removeProperty('--scroll-reveal-delay');
+      clone.removeAttribute('id');
+      clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      // Repeated visuals do not create duplicate keyboard tab stops.
+      const interactive = 'a, button, input, select, textarea, [tabindex], [contenteditable]';
+      if (clone.matches(interactive)) clone.tabIndex = -1;
+      clone.querySelectorAll(interactive).forEach(el => { el.tabIndex = -1; });
+      return clone;
+    }
+    const maxScroll = () => Math.max(0, grid.scrollHeight - grid.clientHeight);
+    function rebuild() {
+      rebuildId = 0;
+      if (disposed || !grid.isConnected || !grid.clientWidth) return;
+      const cards = originalCards(grid);
+      if (!cards.length) return;
+      cards.forEach(card => { finishReveal(card); resize?.observe(card); });
+      const oldCycle = cycle;
+      const oldPosition = grid.scrollTop;
+      grid.querySelectorAll(':scope > ' + cloneSelector).forEach(clone => clone.remove());
+      grid.style.setProperty('--certificate-scroll-gap', config.gap + 'px');
+      const requested = window.innerWidth <= 720 ? config.visibleCards.mobile : config.visibleCards.desktop;
+      const perView = Math.max(1, Math.min(requested, cards.length));
+      const count = Math.floor(perView);
+      const fraction = perView - count;
+      const heights = cards.map(card => card.getBoundingClientRect().height);
+      if (!heights[0]) return;
+      let visibleHeight = heights.slice(0, count).reduce((sum, height) => sum + height, 0)
+        + config.gap * Math.max(0, count - 1);
+      if (fraction > 0 && count < heights.length) {
+        visibleHeight += config.gap + heights[count] * fraction;
+      }
+      grid.style.setProperty('--certificate-scroll-height', Math.ceil(visibleHeight) + 'px');
+      cycle = 0;
+      if (config.loop && cards.length > 1) {
+        const fragment = document.createDocumentFragment();
+        cards.forEach(card => fragment.append(makeClone(card)));
+        grid.append(fragment);
+        const copy = grid.querySelector(':scope > ' + cloneSelector);
+        if (copy) cycle = copy.getBoundingClientRect().top - cards[0].getBoundingClientRect().top;
+      }
+      available = cards.length > 1 && maxScroll() > 1;
+      stoppedAtEdge = false;
+      if (!initialized) {
+        grid.scrollTop = config.direction === 'top-to-bottom' ? (cycle || maxScroll()) : 0;
+        initialized = true;
+      } else if (oldCycle && cycle) {
+        grid.scrollTop = Math.min(maxScroll(), modulo(oldPosition, oldCycle) / oldCycle * cycle);
+      } else {
+        grid.scrollTop = Math.min(oldPosition, maxScroll());
+      }
+      carry = 0;
+      updateControls();
+    }
+    function scheduleRebuild() {
+      if (!rebuildId) rebuildId = requestAnimationFrame(rebuild);
+    }
+    // The main portfolio may load or filter project cards asynchronously.
+    const changes = new MutationObserver(records => {
+      if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(node =>
+        node.nodeType === 1 && !node.matches(cloneSelector)))) scheduleRebuild();
+    });
+    changes.observe(grid, { childList: true });
+    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleRebuild) : null;
+    if (resize) resize.observe(grid);
+    listen(window, 'resize', scheduleRebuild);
+    const visibility = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+      showing = entries[0]?.isIntersecting ?? true;
+      lastTime = 0;
+    }, { threshold: 0 }) : null;
+    visibility?.observe(grid);
+
+    function hold() { resumeAt = performance.now() + config.resumeDelay; }
+    function step(sign) {
+      if (!available) return;
+      hold();
+      let position = grid.scrollTop;
+      const first = originalCards(grid)[0];
+      const distance = (first?.getBoundingClientRect().height || 120) + config.gap;
+      if (cycle) {
+        if (sign > 0 && position + distance > maxScroll()) position = modulo(position, cycle);
+        if (sign < 0 && position - distance < 0) position = Math.min(maxScroll(), position + cycle);
+        grid.scrollTop = position;
+      }
+      grid.scrollBy({ top: sign * distance, behavior: 'auto' });
+    }
+    listen(previous, 'click', () => step(-1));
+    listen(next, 'click', () => step(1));
+    listen(toggle, 'click', () => {
+      if (!available) return;
+      if (stoppedAtEdge) {
+        grid.scrollTop = config.direction === 'top-to-bottom' ? maxScroll() : 0;
+        stoppedAtEdge = false;
+        motionPaused = false;
+      } else motionPaused = !motionPaused;
+      lastTime = 0; carry = 0; resumeAt = 0; updateControls();
+    });
+    listen(grid, 'pointerenter', event => {
+      if (config.pauseOnHover && event.pointerType === 'mouse') hover = true;
+    });
+    listen(grid, 'pointerleave', event => {
+      if (event.pointerType === 'mouse') { hover = false; hold(); }
+    });
+    listen(grid, 'pointerdown', () => { pointerHeld = true; });
+    const release = () => { if (pointerHeld) { pointerHeld = false; hold(); } };
+    listen(window, 'pointerup', release);
+    listen(window, 'pointercancel', release);
+    listen(window, 'blur', () => { hover = false; release(); });
+    listen(grid, 'wheel', event => {
+      if (event.deltaY || event.deltaX) hold();
+    }, { passive: true });
+    listen(grid, 'focusin', () => { focus = true; });
+    listen(grid, 'focusout', event => {
+      if (!grid.contains(event.relatedTarget)) { focus = false; hold(); }
+    });
+    // Avoid putting mouse focus inside an aria-hidden repeated tile.
+    listen(grid, 'mousedown', event => {
+      if (event.target.closest(cloneSelector)) event.preventDefault();
+    });
+    listen(grid, 'keydown', event => {
+      if (event.target !== grid) return;
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault(); step(event.key === 'ArrowDown' ? 1 : -1);
+      }
+    });
+    const reduceChanged = event => {
+      if (event.matches) { motionPaused = true; updateControls(); }
+    };
+    if (reduced.addEventListener) listen(reduced, 'change', reduceChanged);
+
+    function run(now) {
+      if (disposed) return;
+      const elapsed = lastTime ? Math.min(50, Math.max(0, now - lastTime)) : 0;
+      lastTime = now;
+      const paused = motionPaused || stoppedAtEdge || !showing || document.hidden ||
+        document.documentElement.classList.contains('project-detail-open') ||
+        hover || focus || pointerHeld || now < resumeAt || !available;
+      if (!paused && elapsed) {
+        const direction = config.direction === 'top-to-bottom' ? -1 : 1;
+        carry += config.speed * elapsed / 1000;
+        const pixels = Math.floor(carry);
+        if (pixels > 0) {
+          carry -= pixels;
+          const position = grid.scrollTop + direction * pixels;
+          const max = maxScroll();
+          if (cycle) {
+            // Integer carry avoids subpixel rounding stalls at low speeds.
+            const boundary = Math.min(cycle, max);
+            const wrapped = boundary > 0 && (position >= boundary || position < 0)
+              ? modulo(position, boundary) : position;
+            grid.scrollTop = Math.min(max, wrapped);
+          } else {
+            grid.scrollTop = clamp(position, 0, max);
+            if ((direction > 0 && position >= max) || (direction < 0 && position <= 0)) {
+              stoppedAtEdge = true; updateControls();
+            }
+          }
+        }
+      } else carry = 0;
+      frame = requestAnimationFrame(run);
+    }
+    rebuild();
+    frame = requestAnimationFrame(run);
+    return {
+      dispose() {
+        disposed = true;
+        cancelAnimationFrame(frame); cancelAnimationFrame(rebuildId);
+        changes.disconnect(); resize?.disconnect(); visibility?.disconnect();
+        listeners.forEach(remove => remove());
+        grid.querySelectorAll(':scope > ' + cloneSelector).forEach(clone => clone.remove());
+        grid.classList.remove('certificate-scroll-active');
+        grid.removeAttribute('data-certificate-scroll-home');
+        grid.style.removeProperty('--certificate-scroll-height');
+        grid.style.removeProperty('--certificate-scroll-gap');
+        if (addedTabIndex) grid.removeAttribute('tabindex');
+        if (addedAria) grid.removeAttribute('aria-label');
+        wrap.remove();
+      }
+    };
+  }
+  return { normalize, mount };
+})();
+
+/* =====================================================
+   RECOGNITION MOTION — SPOTLIGHT, STACK, TIMELINE
+   Shared JSON configuration: data/scroll-ani.json
+===================================================== */
+const recognitionMotion = (() => {
+    const kinds = { project: 'coverflow', certificate: 'coverflow', achievement: 'stacked', internship: 'journey' };
+    const types = new Set(['spotlight', 'stacked', 'timeline', 'vertical', 'coverflow', 'journey']);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const numeric = (v, fallback, lo, hi) =>
+        typeof v === 'number' && Number.isFinite(v) ? clamp(v, lo, hi) : fallback;
+
+    function normalize(raw, name) {
+        raw = raw && typeof raw === 'object' ? raw : {};
+        const isProject = name === 'project';
+        const allowed = isProject
+            ? ['coverflow', 'horizontal'].includes(raw.animation)
+            : types.has(raw.animation);
+        return {
+            ...(isProject ? homeProjectScroll.normalize(raw) : certificateScroll.normalize(raw)),
+            animation: allowed ? raw.animation : kinds[name] || 'spotlight',
+            interval: numeric(raw.interval, 4000, 1500, 30000),
+            duration: numeric(raw.duration, 650, 150, 1200),
+            timelineCards: Math.round(numeric(raw.timelineCards, 3, 1, 3))
+        };
+    }
+
+    function mount(grid, config, name, canRotate = true) {
+        const cards = Array.from(grid.children).filter(card => card.matches(name === 'project' ? '.project-card' : '.cert-card'));
+        if (!cards.length) return null;
+
+        const mode = config.animation;
+        const label = name.charAt(0).toUpperCase() + name.slice(1);
+        const count = cards.length;
+        const perView = mode === 'timeline' ? (canRotate ? Math.min(config.timelineCards, count) : count) : 1;
+        // A short internship journey remains manually navigable; its autoplay
+        // respects the existing more-than-three-records rule.
+        const rotating = (canRotate || mode === 'journey') && count > perView;
+        const autoCycle = canRotate && count > perView;
+        const end = config.loop ? count - 1 : Math.max(0, count - perView);
+        let index = 0;
+        let userPaused = !autoCycle || !config.autoPlay || reduced.matches;
+        let hover = false, focused = false, visible = true, disposed = false;
+        let pointerHeld = false, timer = 0, dialogOpen = false;
+        const listeners = [];
+        const animations = new Map();
+        const states = cards.map(card => ({
+            card,
+            aria: card.getAttribute('aria-hidden'),
+            tabindex: card.getAttribute('tabindex'),
+            inert: card.inert
+        }));
+        const addedTab = !grid.hasAttribute('tabindex');
+        const addedLabel = !grid.hasAttribute('aria-label');
+        const listen = (el, event, fn, options) => {
+            el.addEventListener(event, fn, options);
+            listeners.push(() => el.removeEventListener(event, fn, options));
+        };
+
+        grid.classList.add('recognition-motion', 'recognition-' + mode);
+        grid.style.setProperty('--recognition-duration', config.duration + 'ms');
+        if (rotating) {
+            if (addedTab) grid.tabIndex = 0;
+            if (addedLabel) grid.setAttribute('aria-label', label + ' carousel');
+        }
+        cards.forEach(card => finishReveal(card));
+
+        const controls = document.createElement('div');
+        controls.className = 'project-scroll-controls recognition-controls';
+        controls.setAttribute('role', 'group');
+        controls.setAttribute('aria-label', label + ' animation controls');
+        const button = (label, icon) => {
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'project-scroll-control';
+            el.setAttribute('aria-label', label);
+            if (icon) {
+                const i = document.createElement('i');
+                i.className = 'fa-solid ' + icon;
+                i.setAttribute('aria-hidden', 'true');
+                el.append(i);
+            }
+            return el;
+        };
+        const prev = button('Previous ' + name, 'fa-chevron-left');
+        const play = button('Pause automatic ' + name + ' animation');
+        const next = button('Next ' + name, 'fa-chevron-right');
+        const position = document.createElement('span');
+        position.className = 'recognition-position';
+        controls.append(prev, play, next, position);
+        if (rotating) grid.before(controls);
+        play.hidden = !autoCycle;
+
+        // Milestone navigation is generated from the internship records, including
+        // the role title, and does not require a separate HTML or JSON file.
+        const journeyNav = mode === 'journey' ? document.createElement('div') : null;
+        const journeyNodes = [];
+        let journeyRoute = null;
+        if (journeyNav) {
+            journeyNav.className = 'recognition-journey-nav';
+            journeyNav.setAttribute('role', 'group');
+            journeyNav.setAttribute('aria-label', label + ' career milestones');
+            journeyRoute = document.createElement('div');
+            journeyRoute.className = 'recognition-journey-route';
+            journeyRoute.style.setProperty('--journey-count', String(count));
+            for (let i = 0; i < count; i++) {
+                const title = cards[i].querySelector('h4, h3')?.textContent?.trim() || label;
+                const node = button('Milestone ' + (i + 1) + ': ' + title);
+                node.className = 'recognition-milestone';
+                node.textContent = String(i + 1);
+                node.title = title;
+                listen(node, 'click', () => {
+                    if (index !== i) {
+                        index = i;
+                        if (!config.loop && index >= end) userPaused = true;
+                        paint(true);
+                    }
+                    schedule(Math.max(config.interval, config.resumeDelay));
+                });
+                journeyNodes.push(node);
+                journeyRoute.append(node);
+            }
+            journeyNav.append(journeyRoute);
+            grid.before(journeyNav);
+        }
+
+        function syncJourney() {
+            if (!journeyRoute) return;
+            journeyRoute.style.setProperty('--journey-scale', String(count > 1 ? index / (count - 1) : 0));
+            journeyNodes.forEach((node, i) => {
+                node.classList.toggle('milestone-complete', i <= index);
+                if (i === index) node.setAttribute('aria-current', 'step');
+                else node.removeAttribute('aria-current');
+            });
+            // Keep a distant active milestone visible without scrolling the page.
+            const current = journeyNodes[index];
+            if (current && journeyNav.clientWidth && current.getBoundingClientRect) {
+                const item = current.getBoundingClientRect();
+                const rail = journeyNav.getBoundingClientRect();
+                if (item.left < rail.left) journeyNav.scrollLeft += item.left - rail.left - 4;
+                else if (item.right > rail.right) journeyNav.scrollLeft += item.right - rail.right + 4;
+            }
+        }
+
+        function syncControls() {
+            play.textContent = userPaused ? 'Play' : 'Pause';
+            play.setAttribute('aria-label', (userPaused ? 'Play' : 'Pause') + ' automatic ' + name + ' animation');
+            prev.disabled = !config.loop && index === 0;
+            next.disabled = !config.loop && index >= end;
+            const last = Math.min(index + perView, count);
+            position.textContent = mode === 'timeline' && perView > 1
+                ? (index + 1) + ' / ' + count
+                : (last) + ' / ' + count;
+            // A manual control must remain available when autoplay is disabled.
+            controls.hidden = !rotating || (!config.showControls && autoCycle && config.autoPlay && !reduced.matches);
+            syncJourney();
+        }
+
+        function restoreAttr(card, key, value) {
+            if (value === null) card.removeAttribute(key);
+            else card.setAttribute(key, value);
+        }
+        function setCardVisible(card, show, state) {
+            card.dataset.motionHidden = String(!show);
+            if (show) {
+                restoreAttr(card, 'aria-hidden', state.aria);
+                restoreAttr(card, 'tabindex', state.tabindex);
+                card.inert = state.inert;
+            } else {
+                card.setAttribute('aria-hidden', 'true');
+                card.tabIndex = -1;
+                card.inert = true;
+            }
+        }
+
+        function animate(card, rank) {
+            if (mode === 'coverflow' || reduced.matches || !card.animate) return;
+            const frames = mode === 'spotlight'
+                ? [{ opacity: 0, transform: 'rotateY(-75deg) scale(.9)' }, { opacity: 1, transform: 'rotateY(0) scale(1)' }]
+                : mode === 'stacked'
+                ? [{ opacity: 0, transform: 'translateY(24px) scale(.96)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }]
+                : [{ opacity: 0, transform: mode === 'journey' ? 'translateX(30px) scale(.98)' : 'translateX(14px)' }, { opacity: 1, transform: 'translateX(0) scale(1)' }];
+            const animation = card.animate(frames, {
+                duration: config.duration,
+                delay: mode === 'timeline' ? Math.min(rank * 90, 180) : 0,
+                easing: 'cubic-bezier(.2,.7,.2,1)',
+                fill: 'backwards'
+            });
+            animations.set(card, animation);
+            animation.onfinish = () => { if (animations.get(card) === animation) animations.delete(card); };
+        }
+
+        function paint(animateEntry = false) {
+            animations.forEach(animation => animation.cancel());
+            animations.clear();
+            const ordered = config.loop
+                ? Array.from({length: count}, (_, rank) => cards[(index + rank) % count])
+                : [...cards.slice(index), ...cards.slice(0, index)];
+            if (mode === 'timeline') ordered.forEach(card => grid.append(card));
+            for (const state of states) {
+                const rank = ordered.indexOf(state.card);
+                const show = rank < perView;
+                state.card.classList.toggle('recognition-current', rank === 0);
+                setCardVisible(state.card, show, state);
+                if (mode === 'coverflow') {
+                    const cardIndex = cards.indexOf(state.card);
+                    const previous = index > 0 ? index - 1 : config.loop ? count - 1 : -1;
+                    const nextIndex = index < count - 1 ? index + 1 : config.loop ? 0 : -1;
+                    // Adjacent cards remain visual-only previews; only the center
+                    // card is focusable/clickable, without cloned project links.
+                    state.card.dataset.flowPosition = cardIndex === index ? 'center'
+                        : cardIndex === nextIndex ? 'right'
+                        : cardIndex === previous ? 'left' : 'off';
+                }
+                if (show && animateEntry) animate(state.card, rank);
+            }
+            syncControls();
+        }
+
+        function paused() {
+            return disposed || !autoCycle || dialogOpen || userPaused || hover || focused ||
+                pointerHeld || !visible || document.hidden ||
+                document.documentElement.classList.contains('project-detail-open');
+        }
+
+        function schedule(delay = config.interval) {
+            window.clearTimeout(timer);
+            if (disposed || !autoCycle) return;
+            timer = window.setTimeout(() => {
+                if (paused()) { schedule(250); return; }
+                if (!config.loop && index >= end) {
+                    userPaused = true;
+                    syncControls();
+                    return;
+                }
+                advance(1);
+                schedule();
+            }, delay);
+        }
+        function advance(step) {
+            const target = config.loop
+                ? ((index + step) % count + count) % count
+                : clamp(index + step, 0, end);
+            if (target !== index) {
+                index = target;
+                if (!config.loop && index >= end) userPaused = true;
+                paint(true);
+            }
+        }
+        function manual(step) {
+            advance(step);
+            schedule(Math.max(config.interval, config.resumeDelay));
+        }
+
+        if (rotating) {
+            listen(prev, 'click', () => manual(-1));
+            listen(next, 'click', () => manual(1));
+            listen(play, 'click', () => {
+                if (userPaused && !config.loop && index >= end) {
+                    index = 0;
+                    paint(true);
+                }
+                userPaused = !userPaused;
+                syncControls();
+                schedule();
+            });
+            listen(grid, 'pointerenter', event => {
+                if (config.pauseOnHover && event.pointerType === 'mouse') hover = true;
+            });
+            listen(grid, 'pointerleave', event => {
+                if (event.pointerType === 'mouse') {
+                    hover = false;
+                    schedule(Math.max(config.interval, config.resumeDelay));
+                }
+            });
+            if (journeyNav) {
+                listen(journeyNav, 'pointerenter', event => {
+                    if (config.pauseOnHover && event.pointerType === 'mouse') hover = true;
+                });
+                listen(journeyNav, 'pointerleave', event => {
+                    if (event.pointerType === 'mouse') {
+                        hover = false;
+                        schedule(Math.max(config.interval, config.resumeDelay));
+                    }
+                });
+                listen(journeyNav, 'focusin', () => { focused = true; });
+                listen(journeyNav, 'focusout', event => {
+                    if (!journeyNav.contains(event.relatedTarget)) {
+                        focused = false;
+                        schedule(Math.max(config.interval, config.resumeDelay));
+                    }
+                });
+            }
+            listen(grid, 'pointerdown', () => { pointerHeld = true; });
+            const release = () => {
+                if (!pointerHeld) return;
+                pointerHeld = false;
+                schedule(Math.max(config.interval, config.resumeDelay));
+            };
+            listen(window, 'pointerup', release);
+            listen(window, 'pointercancel', release);
+            listen(window, 'blur', () => { hover = false; release(); });
+            listen(grid, 'focusin', () => { focused = true; });
+            listen(grid, 'focusout', event => {
+                if (!grid.contains(event.relatedTarget)) {
+                    focused = false;
+                    schedule(Math.max(config.interval, config.resumeDelay));
+                }
+            });
+            listen(grid, 'keydown', event => {
+                if (event.target !== grid || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+                event.preventDefault();
+                manual(['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1);
+            });
+            listen(document, 'visibilitychange', () => schedule());
+            if (reduced.addEventListener) listen(reduced, 'change', event => {
+                if (event.matches) {
+                    userPaused = true;
+                    animations.forEach(a => a.cancel());
+                    animations.clear();
+                }
+                syncControls();
+                schedule();
+            });
+        }
+
+        const observer = autoCycle && typeof IntersectionObserver === 'function'
+            ? new IntersectionObserver(entries => {
+                visible = entries[0]?.isIntersecting ?? true;
+                schedule();
+            }, { threshold: 0.1 })
+            : null;
+        observer?.observe(grid);
+        paint(mode === 'timeline');
+        schedule();
+
+        return {
+            setDialogOpen(isOpen, pointerOpened = false) {
+                dialogOpen = Boolean(isOpen);
+                if (!dialogOpen) {
+                    if (pointerOpened) focused = false;
+                    schedule(Math.max(config.interval, config.resumeDelay));
+                }
+            },
+            dispose() {
+                disposed = true;
+                window.clearTimeout(timer);
+                observer?.disconnect();
+                listeners.forEach(remove => remove());
+                animations.forEach(animation => animation.cancel());
+                cards.forEach(card => grid.append(card));
+                for (const state of states) {
+                    const card = state.card;
+                    delete card.dataset.motionHidden;
+                    delete card.dataset.flowPosition;
+                    card.classList.remove('recognition-current');
+                    card.inert = state.inert;
+                    restoreAttr(card, 'aria-hidden', state.aria);
+                    restoreAttr(card, 'tabindex', state.tabindex);
+                }
+                grid.classList.remove('recognition-motion', 'recognition-' + mode);
+                grid.style.removeProperty('--recognition-duration');
+                if (addedTab) grid.removeAttribute('tabindex');
+                if (addedLabel) grid.removeAttribute('aria-label');
+                controls.remove();
+                journeyNav?.remove();
+            }
+        };
+    }
+    return { normalize, mount };
+})();
+
+/* One config file for project and recognition animations. */
+function normalizeScrollSettings(raw = {}, archive = false) {
+    const select = (key) => ({
+        ...(raw?.[key] || {}),
+        ...(archive ? { enabled: false } : {})
+    });
+    return {
+        projects: recognitionMotion.normalize(select('projects'), 'project'),
+        certificates: recognitionMotion.normalize(select('certificates'), 'certificate'),
+        internship: recognitionMotion.normalize(select('internship'), 'internship'),
+        achievement: recognitionMotion.normalize(select('achievement'), 'achievement')
+    };
+}
+
+async function loadScrollAnimationConfig() {
+    if (document.body.dataset.archive) return normalizeScrollSettings({}, true);
+    try {
+        const response = await fetch(sitePath('data/scroll-ani.json'), { cache: 'no-store' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return normalizeScrollSettings(await response.json());
+    } catch (error) {
+        console.warn('[Scroll Animation] Using default settings.', error);
+        return normalizeScrollSettings();
+    }
+}
+
+
+/* =====================================================
    19. LOAD JSON DATA
 ===================================================== */
 
@@ -1457,6 +2572,7 @@ async function loadPortfolioData() {
     ];
 
     try {
+        const scrollConfigPromise = loadScrollAnimationConfig();
         const results = await Promise.all(
             sections.map(async section => {
                 const response = await fetch(
@@ -1478,6 +2594,11 @@ async function loadPortfolioData() {
         );
 
         portfolioData = Object.fromEntries(results);
+        const scrollSettings = await scrollConfigPromise;
+        portfolioData.projectScroll = scrollSettings.projects;
+        portfolioData.certificateScroll = scrollSettings.certificates;
+        portfolioData.internshipScroll = scrollSettings.internship;
+        portfolioData.achievementScroll = scrollSettings.achievement;
 
         console.log(
             '💙 Portfolio section-wise JSON files loaded successfully!'

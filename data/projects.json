@@ -16,8 +16,8 @@
         "Vite",
         "Font Awesome"
       ],
-      "image": "asset/image/project_profile/Pro_01.jpg",
-      "link": "#contact",
+      "image": "asset/image/project_profile/Class_Orbit.jpg",
+      "link": "pages/project-coming-soon.html?project=Class%20Orbit&theme=blue",
       "linkText": "Explore this project",
       "status": "FEATURED PROJECT",
       "index": "PROJECT 01",
@@ -41,7 +41,7 @@
         "Vite",
         "Lucide React"
       ],
-      "image": "asset/image/project_profile/Pro_02.jpg",
+      "image": "asset/image/project_profile/Syndro.jpg",
       "link": "https://p-sujithkumar-dev.github.io/Syndro/",
       "linkText": "Explore this project",
       "status": "FEATURED PROJECT",
@@ -65,7 +65,7 @@
         "Responsive Web Design",
         "GitHub Pages"
       ],
-      "image": "asset/image/project_profile/Pro_03.jpg",
+      "image": "asset/image/project_profile/EmpID.jpg",
       "link": "https://p-sujithkumar-dev.github.io/ANBUIOT-EmpID/?emp_id=AIOT2607",
       "linkText": "Explore this project",
       "status": "FEATURED PROJECT",
@@ -88,13 +88,34 @@
         "Lexend",
         "PDF Generation"
       ],
-      "image": "asset/image/project_profile/Pro_04.jpg",
-      "link": "",
+      "image": "asset/image/project_profile/HMS.jpg",
+      "link": "pages/project-coming-soon.html?project=HMS&theme=blue",
       "linkText": "Explore this project",
       "status": "FEATURED PROJECT",
       "index": "PROJECT 04",
       "featured": true,
       "artLabel": "HALL MANAGEMENT SYSTEM / 004"
+    },
+    {
+      "title": "AASAN AI 2.0",
+      "description": "An AI-powered educational platform designed to support school students from Classes 1–12 across Tamil Nadu State Board and CBSE. Features multilingual AI study assistance, intelligent voice interaction, textbook-based learning, automated question generation, online examinations, AI-powered answer evaluation, performance analytics and role-based school management.",
+      "technologies": [
+        "React.js",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "Groq AI",
+        "REST API",
+        "Web Speech API",
+        "PWA"
+      ],
+      "image": "asset/image/project_profile/AASAN_AI.jpg",
+      "link": "pages/project-coming-soon.html?project=AASAN%20AI%202.0&theme=pink",
+      "linkText": "Explore this project",
+      "status": "FEATURED PROJECT",
+      "index": "PROJECT 05",
+      "featured": true,
+      "artLabel": "AI-POWERED EDUCATION / 005"
     }
   ]
 }

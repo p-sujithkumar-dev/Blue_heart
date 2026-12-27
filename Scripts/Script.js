@@ -582,7 +582,7 @@ function initializePersonalDetails() {
     );
 
     setLink(
-        '#githubProfileLink, #footerGithub',
+        '#githubProfileLink, #footerGithub, .hero-socials a[aria-label="GitHub"]',
         d.github?.profileUrl
     );
 
@@ -605,6 +605,605 @@ function initializePersonalDetails() {
         '[data-json="footer.copyright"]',
         d.footer?.copyright
     );
+}
+
+
+/* =====================================================
+   RESUME DOWNLOAD — MINI POPUP
+   The native anchor performs the actual download. This
+   animation reflects the request, not byte-level progress.
+===================================================== */
+
+function initializeResumeDownloadAnimation() {
+    const trigger = $('.hero-actions a[download]') || $('a[download]');
+    if (!trigger || trigger.dataset.resumeAnimationBound === 'true') return;
+    trigger.dataset.resumeAnimationBound = 'true';
+
+    const originalArrow = trigger.querySelector('span:last-child');
+    if (originalArrow) {
+        originalArrow.classList.add('resume-button-arrow');
+        originalArrow.setAttribute('aria-hidden', 'true');
+        originalArrow.innerHTML = '<i class="fa-solid fa-arrow-down" aria-hidden="true"></i>';
+    }
+
+    const popup = document.createElement('div');
+    popup.className = 'resume-download-popup';
+    popup.hidden = true;
+    popup.innerHTML = `
+        <div class="resume-download-card" role="region" aria-label="Resume download notification">
+            <button type="button" class="resume-download-close" aria-label="Dismiss download notification">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+            <div class="resume-download-visual" aria-hidden="true">
+                <div class="resume-download-document">
+                    <i class="fa-solid fa-arrow-down resume-download-arrow"></i>
+                </div>
+            </div>
+            <div class="resume-download-status" role="status" aria-live="polite" aria-atomic="true">
+                <h3 class="resume-download-title">Requesting download...</h3>
+                <p class="resume-download-file"></p>
+                <p class="resume-download-message">Your browser will handle the PDF download.</p>
+            </div>
+            <div class="resume-download-track" aria-hidden="true">
+                <span></span>
+            </div>
+        </div>
+    `;
+    document.body.append(popup);
+
+    const close = $('.resume-download-close', popup);
+    const icon = $('.resume-download-document i', popup);
+    const title = $('.resume-download-title', popup);
+    const file = $('.resume-download-file', popup);
+    const message = $('.resume-download-message', popup);
+    let feedbackTimer = 0;
+    let dismissTimer = 0;
+
+    function clearTimers() {
+        window.clearTimeout(feedbackTimer);
+        window.clearTimeout(dismissTimer);
+    }
+
+    function dismiss(restoreFocus = false) {
+        clearTimers();
+        popup.hidden = true;
+        if (restoreFocus || popup.contains(document.activeElement)) {
+            trigger.focus({ preventScroll: true });
+        }
+    }
+
+    function showFeedback() {
+        clearTimers();
+        popup.hidden = true;
+        popup.classList.remove('resume-download-requested');
+        icon.className = 'fa-solid fa-arrow-down resume-download-arrow';
+        title.textContent = 'Requesting download...';
+        file.textContent = trigger.download || 'Resume.pdf';
+        message.textContent = 'Your browser will handle the PDF download.';
+
+        // Restart the entry animation for repeat clicks. The real browser
+        // download happens immediately, with no preventDefault or fake delay.
+        void popup.offsetWidth;
+        popup.hidden = false;
+
+        feedbackTimer = window.setTimeout(() => {
+            popup.classList.add('resume-download-requested');
+            icon.className = 'fa-solid fa-check resume-download-check';
+            title.textContent = 'Download requested';
+            message.textContent = 'Check your browser’s Downloads.';
+        }, reduceMotion ? 250 : 1500);
+
+        dismissTimer = window.setTimeout(() => dismiss(), 4200);
+    }
+
+    trigger.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button > 0 ||
+            event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        showFeedback();
+    });
+    close.addEventListener('click', () => dismiss(true));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !popup.hidden) dismiss();
+    });
+}
+
+
+/* =====================================================
+   CONTACT EMAIL — FLYING ENVELOPE
+   Open the native mailto composer after a short animation.
+   A direct mailto link remains available as a fallback.
+===================================================== */
+
+const CONTACT_LAUNCH_DELAY_MS = 3000;
+let activeContactDismiss = null;
+
+function activateContactPopup(dismiss) {
+    if (activeContactDismiss && activeContactDismiss !== dismiss) {
+        activeContactDismiss();
+    }
+    activeContactDismiss = dismiss;
+}
+
+function clearContactPopup(dismiss) {
+    if (activeContactDismiss === dismiss) activeContactDismiss = null;
+}
+
+function initializeContactEmailAnimation() {
+    const trigger = $('.contact-actions a[href^="mailto:"]');
+    if (!trigger || trigger.dataset.emailAnimationBound === 'true') return;
+    trigger.dataset.emailAnimationBound = 'true';
+
+    const popup = document.createElement('div');
+    popup.className = 'contact-email-popup';
+    popup.style.setProperty('--contact-launch-duration', CONTACT_LAUNCH_DELAY_MS + 'ms');
+    popup.hidden = true;
+    popup.innerHTML = `
+        <div class="contact-email-card" role="region" aria-label="Email composer notification">
+            <button type="button" class="contact-email-close" aria-label="Dismiss email notification">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+            <div class="contact-email-stage" aria-hidden="true">
+                <div class="contact-email-trail"></div>
+                <div class="contact-email-envelope">
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+                <div class="contact-email-composer-icon">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </div>
+            </div>
+            <div role="status" aria-live="polite" aria-atomic="true">
+                <h3 class="contact-email-title">Let's connect!</h3>
+                <p class="contact-email-message">Opening your email composer...</p>
+            </div>
+            <div class="contact-launch-progress" aria-hidden="true"><span></span></div>
+            <a class="contact-email-fallback" hidden>
+                Open email app <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+        </div>
+    `;
+    document.body.append(popup);
+
+    const title = $('.contact-email-title', popup);
+    const message = $('.contact-email-message', popup);
+    const fallback = $('.contact-email-fallback', popup);
+    const close = $('.contact-email-close', popup);
+    let launchTimer = 0;
+    let dismissTimer = 0;
+
+    function clearTimers() {
+        window.clearTimeout(launchTimer);
+        window.clearTimeout(dismissTimer);
+        launchTimer = 0;
+        dismissTimer = 0;
+    }
+
+    function dismiss(restoreFocus = false) {
+        clearTimers();
+        clearContactPopup(dismiss);
+        popup.hidden = true;
+        if (restoreFocus || popup.contains(document.activeElement)) {
+            trigger.focus({ preventScroll: true });
+        }
+    }
+
+    function showLaunchFeedback() {
+        popup.classList.add('contact-email-launched');
+        title.textContent = 'Email composer';
+        message.textContent = 'If your email app does not open, use the link below.';
+        fallback.hidden = false;
+        window.clearTimeout(dismissTimer);
+        dismissTimer = window.setTimeout(() => dismiss(), 6500);
+    }
+
+    trigger.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button > 0 ||
+            event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const href = trigger.getAttribute('href') || '';
+        if (!/^mailto:/i.test(href)) return;
+
+        activateContactPopup(dismiss);
+        clearTimers();
+        popup.hidden = true;
+        popup.classList.remove('contact-email-launched');
+        title.textContent = "Let's connect!";
+        message.textContent = 'Opening your email composer...';
+        fallback.href = href; // Preserve recipient, subject, body and other parameters.
+        fallback.hidden = true;
+        void popup.offsetWidth;
+        popup.hidden = false;
+
+        event.preventDefault();
+        launchTimer = window.setTimeout(() => {
+            launchTimer = 0;
+            showLaunchFeedback();
+            // A mailto request opens a composer; it does not send any message.
+            try {
+                window.location.href = href;
+            } catch (error) {
+                console.warn('Unable to open the email composer automatically.', error);
+            }
+        }, CONTACT_LAUNCH_DELAY_MS);
+    });
+
+    // This link is intentionally not intercepted: it is the original native
+    // mailto action if the timed external-protocol launch is blocked.
+    fallback.addEventListener('click', () => {
+        // Give the anchor's default navigation a chance to run first.
+        window.setTimeout(() => dismiss(), 0);
+    });
+    close.addEventListener('click', () => dismiss(true));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !popup.hidden) dismiss();
+    });
+}
+
+
+/* =====================================================
+   CONTACT LINKEDIN — NETWORK CONNECTION ANIMATION
+===================================================== */
+
+function initializeLinkedInAnimation() {
+    const triggers = $$('#linkedinLink, .contact-actions a[href*="linkedin.com"], .hero-socials a[aria-label="LinkedIn"], .hero-socials a[href*="linkedin.com"]')
+        .filter(link => link.dataset.linkedinAnimationBound !== 'true');
+    if (!triggers.length) return;
+    triggers.forEach(link => { link.dataset.linkedinAnimationBound = 'true'; });
+
+    const popup = document.createElement('div');
+    popup.className = 'linkedin-network-popup';
+    popup.style.setProperty('--contact-launch-duration', CONTACT_LAUNCH_DELAY_MS + 'ms');
+    popup.hidden = true;
+    popup.innerHTML = `
+        <div class="linkedin-network-card" role="region" aria-label="LinkedIn profile notification">
+            <button type="button" class="linkedin-network-close" aria-label="Dismiss LinkedIn animation">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+            <div class="linkedin-network-visual" aria-hidden="true">
+                <div class="linkedin-network-line linkedin-line-1"></div>
+                <div class="linkedin-network-line linkedin-line-2"></div>
+                <div class="linkedin-network-line linkedin-line-3"></div>
+                <div class="linkedin-network-line linkedin-line-4"></div>
+                <div class="linkedin-network-center"><i class="fa-brands fa-linkedin-in"></i></div>
+                <div class="linkedin-network-node linkedin-node-1"><i class="fa-solid fa-user"></i></div>
+                <div class="linkedin-network-node linkedin-node-2"><i class="fa-solid fa-user"></i></div>
+                <div class="linkedin-network-node linkedin-node-3"><i class="fa-solid fa-user"></i></div>
+                <div class="linkedin-network-node linkedin-node-4"><i class="fa-solid fa-user"></i></div>
+            </div>
+            <div role="status" aria-live="polite" aria-atomic="true">
+                <h3 class="linkedin-network-title">Let's connect!</h3>
+                <p class="linkedin-network-message">Opening LinkedIn profile...</p>
+            </div>
+            <div class="contact-launch-progress" aria-hidden="true"><span></span></div>
+            <a class="linkedin-network-fallback" target="_blank" rel="noopener noreferrer" hidden>
+                <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
+                Open LinkedIn
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+        </div>
+    `;
+    document.body.append(popup);
+
+    const title = $('.linkedin-network-title', popup);
+    const message = $('.linkedin-network-message', popup);
+    const fallback = $('.linkedin-network-fallback', popup);
+    const close = $('.linkedin-network-close', popup);
+    let activeTrigger = null;
+    let launchTimer = 0;
+    let dismissTimer = 0;
+
+    function clearTimers() {
+        window.clearTimeout(launchTimer);
+        window.clearTimeout(dismissTimer);
+        launchTimer = 0;
+        dismissTimer = 0;
+    }
+
+    function dismiss(restoreFocus = false) {
+        clearTimers();
+        clearContactPopup(dismiss);
+        popup.hidden = true;
+        if ((restoreFocus || popup.contains(document.activeElement)) && activeTrigger?.isConnected !== false) {
+            activeTrigger?.focus({ preventScroll: true });
+        }
+    }
+
+    function showLaunchFeedback() {
+        popup.classList.add('linkedin-network-launched');
+        title.textContent = 'LinkedIn profile';
+        message.textContent = 'If a new tab does not open, use the link below.';
+        fallback.hidden = false;
+        window.clearTimeout(dismissTimer);
+        dismissTimer = window.setTimeout(() => dismiss(), 6500);
+    }
+
+    triggers.forEach(trigger => {
+        trigger.addEventListener('click', event => {
+            if (event.defaultPrevented || event.button > 0 ||
+                event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            const href = trigger.href || trigger.getAttribute('href') || '';
+            if (!/^https?:\/\//i.test(href)) return;
+
+            activateContactPopup(dismiss);
+            clearTimers();
+            activeTrigger = trigger;
+            popup.hidden = true;
+            popup.classList.remove('linkedin-network-launched');
+            title.textContent = "Let's connect!";
+            message.textContent = 'Opening LinkedIn profile...';
+            fallback.href = href;
+            fallback.hidden = true;
+            void popup.offsetWidth;
+            popup.hidden = false;
+
+            event.preventDefault();
+            launchTimer = window.setTimeout(() => {
+                launchTimer = 0;
+                showLaunchFeedback();
+                // No opener access for the external profile. A delayed new tab may
+                // be blocked by some browsers; the direct fallback remains clickable.
+                try {
+                    window.open(href, '_blank', 'noopener,noreferrer');
+                } catch (error) {
+                    console.warn('Unable to open LinkedIn automatically.', error);
+                }
+            }, CONTACT_LAUNCH_DELAY_MS);
+        });
+    });
+
+    // Direct native link, without intercepting or delaying its navigation.
+    fallback.addEventListener('click', () => {
+        window.setTimeout(() => dismiss(), 0);
+    });
+    close.addEventListener('click', () => dismiss(true));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !popup.hidden) dismiss();
+    });
+}
+
+
+/* =====================================================
+   WHATSAPP CONTACT — CHAT TYPING ANIMATION
+===================================================== */
+
+function initializeWhatsAppAnimation() {
+    const triggers = $$('#whatsappLink, .contact-actions a[href*="wa.me"], .contact-actions a[href*="api.whatsapp.com"], .top-cta[href*="wa.me"], .top-cta[href*="api.whatsapp.com"]')
+        .filter(link => link.dataset.whatsappAnimationBound !== 'true');
+    if (!triggers.length) return;
+    triggers.forEach(link => { link.dataset.whatsappAnimationBound = 'true'; });
+
+    const popup = document.createElement('div');
+    popup.className = 'whatsapp-chat-popup';
+    popup.style.setProperty('--contact-launch-duration', CONTACT_LAUNCH_DELAY_MS + 'ms');
+    popup.hidden = true;
+    popup.innerHTML = `
+        <div class="whatsapp-chat-card" role="region" aria-label="WhatsApp chat notification">
+            <button type="button" class="whatsapp-chat-close" aria-label="Dismiss WhatsApp animation">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+            <div class="whatsapp-chat-preview" aria-hidden="true">
+                <div class="whatsapp-chat-header">
+                    <div class="whatsapp-chat-logo"><i class="fa-brands fa-whatsapp"></i></div>
+                    <strong>WhatsApp</strong>
+                </div>
+                <div class="whatsapp-chat-bubbles">
+                    <div class="whatsapp-chat-bubble">Let's connect!</div>
+                    <div class="whatsapp-chat-typing"><span></span><span></span><span></span></div>
+                </div>
+            </div>
+            <div role="status" aria-live="polite" aria-atomic="true">
+                <h3 class="whatsapp-chat-title">Let's chat!</h3>
+                <p class="whatsapp-chat-message">Opening WhatsApp...</p>
+            </div>
+            <div class="contact-launch-progress" aria-hidden="true"><span></span></div>
+            <a class="whatsapp-chat-fallback" target="_blank" rel="noopener noreferrer" hidden>
+                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                Open WhatsApp
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+        </div>
+    `;
+    document.body.append(popup);
+
+    const title = $('.whatsapp-chat-title', popup);
+    const message = $('.whatsapp-chat-message', popup);
+    const fallback = $('.whatsapp-chat-fallback', popup);
+    const close = $('.whatsapp-chat-close', popup);
+    let activeTrigger = null;
+    let launchTimer = 0;
+    let dismissTimer = 0;
+
+    function clearTimers() {
+        window.clearTimeout(launchTimer);
+        window.clearTimeout(dismissTimer);
+        launchTimer = 0;
+        dismissTimer = 0;
+    }
+
+    function dismiss(restoreFocus = false) {
+        clearTimers();
+        clearContactPopup(dismiss);
+        popup.hidden = true;
+        if ((restoreFocus || popup.contains(document.activeElement)) && activeTrigger?.isConnected !== false) {
+            activeTrigger?.focus({ preventScroll: true });
+        }
+    }
+
+    function showLaunchFeedback() {
+        popup.classList.add('whatsapp-chat-launched');
+        title.textContent = 'WhatsApp chat';
+        message.textContent = 'If WhatsApp does not open, use the link below.';
+        fallback.hidden = false;
+        window.clearTimeout(dismissTimer);
+        dismissTimer = window.setTimeout(() => dismiss(), 6500);
+    }
+
+    triggers.forEach(trigger => {
+        trigger.addEventListener('click', event => {
+            if (event.defaultPrevented || event.button > 0 ||
+                event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            const href = trigger.href || trigger.getAttribute('href') || '';
+            if (!/^https?:\/\//i.test(href)) return;
+
+            activateContactPopup(dismiss);
+            clearTimers();
+            activeTrigger = trigger;
+            popup.hidden = true;
+            popup.classList.remove('whatsapp-chat-launched');
+            title.textContent = "Let's chat!";
+            message.textContent = 'Opening WhatsApp...';
+            // Preserve the complete existing URL, including the prefilled text.
+            fallback.href = href;
+            fallback.hidden = true;
+            void popup.offsetWidth;
+            popup.hidden = false;
+
+            event.preventDefault();
+            launchTimer = window.setTimeout(() => {
+                launchTimer = 0;
+                showLaunchFeedback();
+                try {
+                    window.open(href, '_blank', 'noopener,noreferrer');
+                } catch (error) {
+                    console.warn('Unable to open WhatsApp automatically.', error);
+                }
+            }, CONTACT_LAUNCH_DELAY_MS);
+        });
+    });
+
+    // No messages are sent by the portfolio. WhatsApp handles the composer.
+    // If the delayed new-tab launch is blocked, preserve a direct native link.
+    fallback.addEventListener('click', () => {
+        window.setTimeout(() => dismiss(), 0);
+    });
+    close.addEventListener('click', () => dismiss(true));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !popup.hidden) dismiss();
+    });
+}
+
+
+/* =====================================================
+   GITHUB PROFILE — TERMINAL CODE REVEAL
+===================================================== */
+
+function initializeGitHubProfileAnimation() {
+    const triggers = $$('#githubProfileLink, .hero-socials a[aria-label="GitHub"], .hero-socials a[href*="github.com"]')
+        .filter(link => link.dataset.githubAnimationBound !== 'true');
+    if (!triggers.length) return;
+    triggers.forEach(link => { link.dataset.githubAnimationBound = 'true'; });
+
+    const popup = document.createElement('div');
+    popup.className = 'github-terminal-popup';
+    popup.style.setProperty('--contact-launch-duration', CONTACT_LAUNCH_DELAY_MS + 'ms');
+    popup.hidden = true;
+    popup.innerHTML = `
+        <div class="github-terminal-card" role="region" aria-label="GitHub profile notification">
+            <button type="button" class="github-terminal-close" aria-label="Dismiss GitHub animation">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+            <div class="github-terminal-window" aria-hidden="true">
+                <div class="github-terminal-toolbar">
+                    <div class="github-terminal-lights"><span></span><span></span><span></span></div>
+                    <span class="github-terminal-brand"><i class="fa-brands fa-github"></i> GitHub</span>
+                    <i class="fa-solid fa-terminal"></i>
+                </div>
+                <div class="github-terminal-body">
+                    <div class="github-terminal-line github-terminal-line-1">
+                        <span class="github-terminal-prompt">$</span> open github-profile
+                    </div>
+                    <div class="github-terminal-line github-terminal-line-2">
+                        <span class="github-terminal-prompt">&gt;</span> Preparing external link
+                    </div>
+                    <div class="github-terminal-line github-terminal-line-3">
+                        <span class="github-terminal-prompt">&gt;</span> Opening in new tab<span class="github-terminal-caret"></span>
+                    </div>
+                </div>
+            </div>
+            <div role="status" aria-live="polite" aria-atomic="true">
+                <h3 class="github-terminal-title">Explore my code</h3>
+                <p class="github-terminal-message">Opening GitHub profile...</p>
+            </div>
+            <div class="contact-launch-progress" aria-hidden="true"><span></span></div>
+            <a class="github-terminal-fallback" target="_blank" rel="noopener noreferrer" hidden>
+                <i class="fa-brands fa-github" aria-hidden="true"></i>
+                Open GitHub
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+        </div>
+    `;
+    document.body.append(popup);
+
+    const title = $('.github-terminal-title', popup);
+    const message = $('.github-terminal-message', popup);
+    const fallback = $('.github-terminal-fallback', popup);
+    const close = $('.github-terminal-close', popup);
+    let activeTrigger = null;
+    let launchTimer = 0;
+    let dismissTimer = 0;
+
+    function clearTimers() {
+        window.clearTimeout(launchTimer);
+        window.clearTimeout(dismissTimer);
+        launchTimer = 0;
+        dismissTimer = 0;
+    }
+
+    function dismiss(restoreFocus = false) {
+        clearTimers();
+        clearContactPopup(dismiss);
+        popup.hidden = true;
+        if ((restoreFocus || popup.contains(document.activeElement)) && activeTrigger?.isConnected !== false) {
+            activeTrigger?.focus({ preventScroll: true });
+        }
+    }
+
+    function showLaunchFeedback() {
+        popup.classList.add('github-terminal-launched');
+        title.textContent = 'GitHub profile';
+        message.textContent = 'If a new tab does not open, use the link below.';
+        fallback.hidden = false;
+        window.clearTimeout(dismissTimer);
+        dismissTimer = window.setTimeout(() => dismiss(), 6500);
+    }
+
+    triggers.forEach(trigger => {
+        trigger.addEventListener('click', event => {
+            if (event.defaultPrevented || event.button > 0 ||
+                event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            const href = trigger.href || trigger.getAttribute('href') || '';
+            if (!/^https?:\/\//i.test(href)) return;
+
+            activateContactPopup(dismiss);
+            clearTimers();
+            activeTrigger = trigger;
+            popup.hidden = true;
+            popup.classList.remove('github-terminal-launched');
+            title.textContent = 'Explore my code';
+            message.textContent = 'Opening GitHub profile...';
+            fallback.href = href;
+            fallback.hidden = true;
+            void popup.offsetWidth;
+            popup.hidden = false;
+
+            event.preventDefault();
+            launchTimer = window.setTimeout(() => {
+                launchTimer = 0;
+                showLaunchFeedback();
+                try {
+                    window.open(href, '_blank', 'noopener,noreferrer');
+                } catch (error) {
+                    console.warn('Unable to open GitHub automatically.', error);
+                }
+            }, CONTACT_LAUNCH_DELAY_MS);
+        });
+    });
+
+    fallback.addEventListener('click', () => {
+        window.setTimeout(() => dismiss(), 0);
+    });
+    close.addEventListener('click', () => dismiss(true));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !popup.hidden) dismiss();
+    });
 }
 
 
@@ -1430,14 +2029,15 @@ function initializeExperienceSection(type, settings, createCard) {
     if (!list) return;
 
     const enabled = !document.body.dataset.archive && config.enabled;
-    const shouldScroll = enabled && archive.length > 3;
+    const threshold = config.animation === 'swap' ? config.minItemsForAutoPlay : 4;
+    const shouldScroll = enabled && archive.length >= threshold;
     // With scrolling enabled, include all enabled records, even non-featured ones.
     // When disabled, retain the original featured-only home view.
     const homeItems = enabled ? archive : featured;
 
     list.innerHTML = homeItems.map(createCard).join('');
 
-    if (shouldScroll || (enabled && archive.length && ['timeline', 'journey'].includes(config.animation))) {
+    if (shouldScroll || (enabled && archive.length && ['timeline', 'journey', 'swap'].includes(config.animation))) {
         const controller = config.animation === 'vertical'
             ? certificateScroll.mount(list, config, type)
             : recognitionMotion.mount(list, config, type, shouldScroll);
@@ -1484,7 +2084,7 @@ async function initializeGitHub() {
         `https://github.com/${encodeURIComponent(username)}`;
 
     setLink(
-        '#githubProfileLink, #footerGithub',
+        '#githubProfileLink, #footerGithub, .hero-socials a[aria-label="GitHub"]',
         profileURL
     );
 
@@ -2152,8 +2752,8 @@ const certificateScroll = (() => {
    Shared JSON configuration: data/scroll-ani.json
 ===================================================== */
 const recognitionMotion = (() => {
-    const kinds = { project: 'coverflow', certificate: 'coverflow', achievement: 'stacked', internship: 'journey' };
-    const types = new Set(['spotlight', 'stacked', 'timeline', 'vertical', 'coverflow', 'journey']);
+    const kinds = { project: 'coverflow', certificate: 'wipe', achievement: 'stacked', internship: 'swap' };
+    const types = new Set(['spotlight', 'stacked', 'timeline', 'vertical', 'coverflow', 'journey', 'swap', 'wipe']);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
     const numeric = (v, fallback, lo, hi) =>
@@ -2170,7 +2770,8 @@ const recognitionMotion = (() => {
             animation: allowed ? raw.animation : kinds[name] || 'spotlight',
             interval: numeric(raw.interval, 4000, 1500, 30000),
             duration: numeric(raw.duration, 650, 150, 1200),
-            timelineCards: Math.round(numeric(raw.timelineCards, 3, 1, 3))
+            timelineCards: Math.round(numeric(raw.timelineCards, 3, 1, 3)),
+            minItemsForAutoPlay: Math.round(numeric(raw.minItemsForAutoPlay, 2, 2, 100))
         };
     }
 
@@ -2184,7 +2785,7 @@ const recognitionMotion = (() => {
         const perView = mode === 'timeline' ? (canRotate ? Math.min(config.timelineCards, count) : count) : 1;
         // A short internship journey remains manually navigable; its autoplay
         // respects the existing more-than-three-records rule.
-        const rotating = (canRotate || mode === 'journey') && count > perView;
+        const rotating = (canRotate || ['journey', 'swap'].includes(mode)) && count > perView;
         const autoCycle = canRotate && count > perView;
         const end = config.loop ? count - 1 : Math.max(0, count - perView);
         let index = 0;
@@ -2322,26 +2923,58 @@ const recognitionMotion = (() => {
             }
         }
 
-        function animate(card, rank) {
-            if (mode === 'coverflow' || reduced.matches || !card.animate) return;
+        function playFrames(target, frames, options = {}, onFinish) {
+            if (reduced.matches || !target?.animate) return false;
+            const animation = target.animate(frames, {
+                duration: config.duration,
+                easing: 'cubic-bezier(.2,.7,.2,1)',
+                fill: 'backwards',
+                ...options
+            });
+            animations.set(target, animation);
+            animation.onfinish = () => {
+                if (animations.get(target) === animation) {
+                    animations.delete(target);
+                    onFinish?.();
+                }
+            };
+            return true;
+        }
+
+        function clearAnimations() {
+            animations.forEach(animation => animation.cancel());
+            animations.clear();
+            cards.forEach(card => delete card.dataset.motionOutgoing);
+        }
+
+        function animate(card, rank, step = 1) {
+            if (mode === 'coverflow' || reduced.matches) return;
+            if (mode === 'wipe') {
+                const media = card.querySelector('.cert-thumb, .cert-icon');
+                const content = card.querySelector('.cert-card-content');
+                const wipeFrames = [
+                    { clipPath: 'inset(0 100% 0 0)', opacity: 0.35 },
+                    { clipPath: 'inset(0 0 0 0)', opacity: 1 }
+                ];
+                if (!playFrames(media, wipeFrames)) playFrames(card, wipeFrames);
+                playFrames(content, [{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }], {
+                    duration: Math.max(150, config.duration * .55),
+                    delay: config.duration * .4
+                });
+                return;
+            }
             const frames = mode === 'spotlight'
                 ? [{ opacity: 0, transform: 'rotateY(-75deg) scale(.9)' }, { opacity: 1, transform: 'rotateY(0) scale(1)' }]
                 : mode === 'stacked'
                 ? [{ opacity: 0, transform: 'translateY(24px) scale(.96)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }]
+                : mode === 'swap'
+                ? [{ opacity: 0, transform: 'translateX(' + (step * 105) + '%) scale(.95)' }, { opacity: 1, transform: 'translateX(0) scale(1)' }]
                 : [{ opacity: 0, transform: mode === 'journey' ? 'translateX(30px) scale(.98)' : 'translateX(14px)' }, { opacity: 1, transform: 'translateX(0) scale(1)' }];
-            const animation = card.animate(frames, {
-                duration: config.duration,
-                delay: mode === 'timeline' ? Math.min(rank * 90, 180) : 0,
-                easing: 'cubic-bezier(.2,.7,.2,1)',
-                fill: 'backwards'
-            });
-            animations.set(card, animation);
-            animation.onfinish = () => { if (animations.get(card) === animation) animations.delete(card); };
+            playFrames(card, frames, {delay: mode === 'timeline' ? Math.min(rank * 90, 180) : 0});
         }
 
-        function paint(animateEntry = false) {
-            animations.forEach(animation => animation.cancel());
-            animations.clear();
+        function paint(animateEntry = false, previousIndex = null, step = 1) {
+            clearAnimations();
             const ordered = config.loop
                 ? Array.from({length: count}, (_, rank) => cards[(index + rank) % count])
                 : [...cards.slice(index), ...cards.slice(0, index)];
@@ -2355,13 +2988,22 @@ const recognitionMotion = (() => {
                     const cardIndex = cards.indexOf(state.card);
                     const previous = index > 0 ? index - 1 : config.loop ? count - 1 : -1;
                     const nextIndex = index < count - 1 ? index + 1 : config.loop ? 0 : -1;
-                    // Adjacent cards remain visual-only previews; only the center
-                    // card is focusable/clickable, without cloned project links.
                     state.card.dataset.flowPosition = cardIndex === index ? 'center'
                         : cardIndex === nextIndex ? 'right'
                         : cardIndex === previous ? 'left' : 'off';
                 }
-                if (show && animateEntry) animate(state.card, rank);
+                if (show && animateEntry) animate(state.card, rank, step);
+            }
+            // Keep the departing visual on-screen long enough for its exit
+            // animation, but inert and aria-hidden immediately after selection.
+            if (mode === 'swap' && animateEntry && previousIndex !== null && previousIndex !== index && !reduced.matches) {
+                const outgoing = cards[previousIndex];
+                outgoing.dataset.motionOutgoing = 'true';
+                const played = playFrames(outgoing, [
+                    { opacity: 1, transform: 'translateX(0) scale(1)' },
+                    { opacity: 0, transform: 'translateX(' + (-step * 105) + '%) scale(.95)' }
+                ], {}, () => { delete outgoing.dataset.motionOutgoing; });
+                if (!played) delete outgoing.dataset.motionOutgoing;
             }
             syncControls();
         }
@@ -2391,9 +3033,10 @@ const recognitionMotion = (() => {
                 ? ((index + step) % count + count) % count
                 : clamp(index + step, 0, end);
             if (target !== index) {
+                const previousIndex = index;
                 index = target;
                 if (!config.loop && index >= end) userPaused = true;
-                paint(true);
+                paint(true, previousIndex, step < 0 ? -1 : 1);
             }
         }
         function manual(step) {
@@ -2406,8 +3049,9 @@ const recognitionMotion = (() => {
             listen(next, 'click', () => manual(1));
             listen(play, 'click', () => {
                 if (userPaused && !config.loop && index >= end) {
+                    const previousIndex = index;
                     index = 0;
-                    paint(true);
+                    paint(true, previousIndex, 1);
                 }
                 userPaused = !userPaused;
                 syncControls();
@@ -2465,8 +3109,7 @@ const recognitionMotion = (() => {
             if (reduced.addEventListener) listen(reduced, 'change', event => {
                 if (event.matches) {
                     userPaused = true;
-                    animations.forEach(a => a.cancel());
-                    animations.clear();
+                    clearAnimations();
                 }
                 syncControls();
                 schedule();
@@ -2480,7 +3123,7 @@ const recognitionMotion = (() => {
             }, { threshold: 0.1 })
             : null;
         observer?.observe(grid);
-        paint(mode === 'timeline');
+        paint(mode === 'timeline' || mode === 'wipe');
         schedule();
 
         return {
@@ -2496,7 +3139,7 @@ const recognitionMotion = (() => {
                 window.clearTimeout(timer);
                 observer?.disconnect();
                 listeners.forEach(remove => remove());
-                animations.forEach(animation => animation.cancel());
+                clearAnimations();
                 cards.forEach(card => grid.append(card));
                 for (const state of states) {
                     const card = state.card;
@@ -2681,6 +3324,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Navbar
     setMenuOpen(false);
 
+
+    // Resume download popup (native download remains unmodified)
+    initializeResumeDownloadAnimation();
+    initializeContactEmailAnimation();
+    initializeLinkedInAnimation();
+    initializeWhatsAppAnimation();
+    initializeGitHubProfileAnimation();
 
     // Cursor effect
     initializeCursorGlow();

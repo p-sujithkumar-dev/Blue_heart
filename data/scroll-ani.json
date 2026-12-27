@@ -33,9 +33,9 @@
       "desktop": 3,
       "mobile": 2.5
     },
-    "animation": "coverflow",
+    "animation": "wipe",
     "interval": 4000,
-    "duration": 750
+    "duration": 950
   },
   "internship": {
     "enabled": true,
@@ -51,10 +51,11 @@
       "desktop": 3,
       "mobile": 1.5
     },
-    "animation": "journey",
-    "interval": 4500,
-    "duration": 600,
-    "timelineCards": 3
+    "animation": "swap",
+    "interval": 3500,
+    "duration": 850,
+    "timelineCards": 3,
+    "minItemsForAutoPlay": 2
   },
   "achievement": {
     "enabled": true,

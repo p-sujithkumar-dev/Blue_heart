@@ -3460,6 +3460,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '.float-card',
         '.topbar',
         '.topbar nav.open',
+        '.resume-download-card',
         '.contact-email-card',
         '.linkedin-network-card',
         '.whatsapp-chat-card',
@@ -3475,9 +3476,8 @@ document.addEventListener('DOMContentLoaded', () => {
         '.linkedin-network-fallback',
         '.whatsapp-chat-fallback',
         '.github-terminal-fallback',
-        '.text-link',
-        '.back-top',
-        '.repo-card-top > a'
+        '.text-link:not(#githubProfileLink)',
+        '.back-top'
     ].join(', ');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let activeCard = null;

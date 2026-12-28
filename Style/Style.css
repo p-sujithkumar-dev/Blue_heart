@@ -5503,7 +5503,8 @@ html[data-theme="light"] body .topbar {
    Outer card surface only: preserve close alignment, inner visual
    animations, overlay behavior and the existing launch delay.
 ===================================================== */
-:is(.contact-email-card,
+:is(.resume-download-card,
+    .contact-email-card,
     .linkedin-network-card,
     .whatsapp-chat-card,
     .github-terminal-card) {
@@ -5536,7 +5537,8 @@ html[data-theme="light"] body .topbar {
 .linkedin-network-card { --social-glass-accent: 24, 132, 209; }
 .whatsapp-chat-card { --social-glass-accent: 50, 204, 146; }
 .github-terminal-card { --social-glass-accent: 88, 152, 193; }
-html[data-theme="light"] body :is(.contact-email-card,
+html[data-theme="light"] body :is(.resume-download-card,
+    .contact-email-card,
     .linkedin-network-card,
     .whatsapp-chat-card,
     .github-terminal-card) {
@@ -5548,7 +5550,8 @@ html[data-theme="light"] body :is(.contact-email-card,
   --social-glass-shadow: rgba(19, 49, 82, .18);
 }
 @media (hover: hover) and (pointer: fine) {
-  :is(.contact-email-card,
+  :is(.resume-download-card,
+    .contact-email-card,
       .linkedin-network-card,
       .whatsapp-chat-card,
       .github-terminal-card):hover {
@@ -5556,11 +5559,13 @@ html[data-theme="light"] body :is(.contact-email-card,
   }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :is(.contact-email-card,
+  :is(.resume-download-card,
+    .contact-email-card,
       .linkedin-network-card,
       .whatsapp-chat-card,
       .github-terminal-card) { --social-glass-base: rgba(8, 34, 54, .94); }
-  html[data-theme="light"] body :is(.contact-email-card,
+  html[data-theme="light"] body :is(.resume-download-card,
+    .contact-email-card,
       .linkedin-network-card,
       .whatsapp-chat-card,
       .github-terminal-card) { --social-glass-base: rgba(243, 250, 255, .98); }
@@ -5663,7 +5668,7 @@ html body :is(button:not(.recognition-prev):not(.recognition-next),
     a.button, .nav-link, .top-cta, .hero-socials a, .archive-back,
     .contact-email-fallback, .linkedin-network-fallback,
     .whatsapp-chat-fallback, .github-terminal-fallback,
-    .text-link, .back-top, .repo-card-top > a) {
+    .text-link:not(#githubProfileLink), .back-top) {
   --button-glass-light: .10;
   background-color: var(--button-glass-fill, var(--button-frost-fill)) !important;
   background-image:
@@ -5689,7 +5694,7 @@ html body .nav-link:is(.active, :hover) {
   --button-glass-tail: rgba(34, 217, 238, .035);
 }
 /* Text-only action links use a subtler reflection, with no new padding or border. */
-html body :is(.text-link, .back-top, .repo-card-top > a) {
+html body :is(.text-link:not(#githubProfileLink), .back-top) {
   --button-glass-fill: transparent;
   --button-glass-sheen: transparent;
   --button-glass-tail: transparent;
@@ -5703,7 +5708,7 @@ html[data-theme="light"] body .whatsapp-chat-fallback { color: #08734a; }
       a.button, .nav-link, .top-cta, .hero-socials a, .archive-back,
       .contact-email-fallback, .linkedin-network-fallback,
       .whatsapp-chat-fallback, .github-terminal-fallback,
-      .text-link, .back-top, .repo-card-top > a):hover {
+      .text-link:not(#githubProfileLink), .back-top):hover {
     --button-glass-light: .36;
   }
 }
@@ -5778,7 +5783,8 @@ html[data-theme="light"] body .topbar {
   --nav-glass-shadow: rgba(27, 81, 126, .10);
   --nav-glass-border: var(--light-glass-outline);
 }
-html[data-theme="light"] body :is(.contact-email-card,
+html[data-theme="light"] body :is(.resume-download-card,
+    .contact-email-card,
     .linkedin-network-card, .whatsapp-chat-card, .github-terminal-card) {
   --social-glass-base: rgba(249, 253, 255, .73);
   --social-glass-highlight: 255, 255, 255;
@@ -5803,7 +5809,7 @@ html[data-theme="light"] body .project-detail-dialog {
       a.button, .nav-link, .top-cta, .hero-socials a, .archive-back,
       .contact-email-fallback, .linkedin-network-fallback,
       .whatsapp-chat-fallback, .github-terminal-fallback,
-      .text-link, .back-top, .repo-card-top > a):hover {
+      .text-link:not(#githubProfileLink), .back-top):hover {
     --button-glass-light: .52;
   }
 }
@@ -5816,7 +5822,8 @@ html[data-theme="light"] body .project-detail-dialog {
     --nav-glass-base: rgba(249, 253, 255, .97);
     --nav-menu-glass-base: rgba(249, 253, 255, .98);
   }
-  html[data-theme="light"] body :is(.contact-email-card,
+  html[data-theme="light"] body :is(.resume-download-card,
+    .contact-email-card,
       .linkedin-network-card, .whatsapp-chat-card, .github-terminal-card) {
     --social-glass-base: rgba(249, 253, 255, .98);
   }
@@ -5978,4 +5985,14 @@ html[data-theme="light"] body .project-detail-dialog {
     opacity: 0 !important;
     pointer-events: none !important;
   }
+}
+
+/* GitHub repository actions: plain text/icon in both themes. */
+html body #githubProfileLink,
+html body .repo-card-top > a {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
 }

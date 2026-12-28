@@ -2787,6 +2787,8 @@ const recognitionMotion = (() => {
         // respects the existing more-than-three-records rule.
         const rotating = (canRotate || ['journey', 'swap'].includes(mode)) && count > perView;
         const autoCycle = canRotate && count > perView;
+        // Keep the established animation modes; only their controls move inside the rail.
+        const inlineControls = rotating && ['coverflow', 'swap', 'wipe', 'stacked'].includes(mode);
         const end = config.loop ? count - 1 : Math.max(0, count - perView);
         let index = 0;
         let userPaused = !autoCycle || !config.autoPlay || reduced.matches;
@@ -2837,9 +2839,26 @@ const recognitionMotion = (() => {
         const next = button('Next ' + name, 'fa-chevron-right');
         const position = document.createElement('span');
         position.className = 'recognition-position';
-        controls.append(prev, play, next, position);
-        if (rotating) grid.before(controls);
-        play.hidden = !autoCycle;
+        const inlineStatus = document.createElement('span');
+        inlineStatus.className = 'recognition-inline-status';
+        inlineStatus.setAttribute('role', 'status');
+        const inlineStatusDot = document.createElement('span');
+        inlineStatusDot.className = 'recognition-inline-dot';
+        inlineStatusDot.setAttribute('aria-hidden', 'true');
+        const inlineStatusText = document.createElement('span');
+        inlineStatus.append(inlineStatusDot, inlineStatusText);
+        if (inlineControls) {
+            controls.classList.add('recognition-controls-inline');
+            grid.classList.add('recognition-has-inline-controls');
+            prev.classList.add('recognition-prev');
+            next.classList.add('recognition-next');
+            controls.append(inlineStatus, prev, next, position);
+            grid.append(controls);
+        } else {
+            controls.append(prev, play, next, position);
+            if (rotating) grid.before(controls);
+        }
+        play.hidden = inlineControls || !autoCycle;
 
         // Milestone navigation is generated from the internship records, including
         // the role title, and does not require a separate HTML or JSON file.
@@ -2894,6 +2913,11 @@ const recognitionMotion = (() => {
 
         function syncControls() {
             play.textContent = userPaused ? 'Play' : 'Pause';
+            if (inlineControls) {
+                grid.classList.toggle('recognition-user-paused', userPaused);
+                const statusText = !autoCycle ? 'Manual' : userPaused ? 'Paused' : 'Playing';
+                if (inlineStatusText.textContent !== statusText) inlineStatusText.textContent = statusText;
+            }
             play.setAttribute('aria-label', (userPaused ? 'Play' : 'Pause') + ' automatic ' + name + ' animation');
             prev.disabled = !config.loop && index === 0;
             next.disabled = !config.loop && index >= end;
@@ -3009,7 +3033,8 @@ const recognitionMotion = (() => {
         }
 
         function paused() {
-            return disposed || !autoCycle || dialogOpen || userPaused || hover || focused ||
+            return disposed || !autoCycle || dialogOpen || userPaused || hover ||
+                (focused && (!inlineControls || document.activeElement !== grid)) ||
                 pointerHeld || !visible || document.hidden ||
                 document.documentElement.classList.contains('project-detail-open');
         }
@@ -3044,26 +3069,50 @@ const recognitionMotion = (() => {
             schedule(Math.max(config.interval, config.resumeDelay));
         }
 
+        function togglePlayback() {
+            if (!autoCycle) return;
+            if (userPaused && !config.loop && index >= end) {
+                const previousIndex = index;
+                index = 0;
+                userPaused = false;
+                paint(true, previousIndex, 1);
+            } else {
+                userPaused = !userPaused;
+            }
+            syncControls();
+            schedule();
+        }
+
         if (rotating) {
             listen(prev, 'click', () => manual(-1));
             listen(next, 'click', () => manual(1));
-            listen(play, 'click', () => {
-                if (userPaused && !config.loop && index >= end) {
-                    const previousIndex = index;
-                    index = 0;
-                    paint(true, previousIndex, 1);
-                }
-                userPaused = !userPaused;
-                syncControls();
-                schedule();
-            });
+            listen(play, 'click', togglePlayback);
+            if (inlineControls && autoCycle) {
+                listen(grid, 'click', event => {
+                    if (event.defaultPrevented || event.button !== 0 ||
+                        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    if (event.target.closest('.recognition-controls-inline, button, input, select, textarea, [data-project-details]')) return;
+                    const card = event.target.closest('.recognition-current');
+                    if (!card || !grid.contains(card)) return;
+                    // Certificate and experience cards are existing anchors. Keep the
+                    // explicit VIEW/CLICK TO VIEW text and keyboard activation functional.
+                    if (card.matches('a[href]')) {
+                        const realLink = card.getAttribute('href') && card.getAttribute('href') !== '#';
+                        if (realLink && (event.detail === 0 || event.target.closest('small'))) return;
+                    } else if (event.target.closest('a[href]')) return;
+                    event.preventDefault();
+                    togglePlayback();
+                });
+            }
             listen(grid, 'pointerenter', event => {
-                if (config.pauseOnHover && event.pointerType === 'mouse') hover = true;
+                // Hover reveals the arrows; explicit card clicks control playback.
+                // Other animation modes retain their original JSON hover behavior.
+                if (!inlineControls && config.pauseOnHover && event.pointerType === 'mouse') hover = true;
             });
             listen(grid, 'pointerleave', event => {
                 if (event.pointerType === 'mouse') {
                     hover = false;
-                    schedule(Math.max(config.interval, config.resumeDelay));
+                    if (!inlineControls) schedule(Math.max(config.interval, config.resumeDelay));
                 }
             });
             if (journeyNav) {
@@ -3093,7 +3142,9 @@ const recognitionMotion = (() => {
             listen(window, 'pointerup', release);
             listen(window, 'pointercancel', release);
             listen(window, 'blur', () => { hover = false; release(); });
-            listen(grid, 'focusin', () => { focused = true; });
+            listen(grid, 'focusin', event => {
+                focused = !inlineControls || event.target.matches(':focus-visible');
+            });
             listen(grid, 'focusout', event => {
                 if (!grid.contains(event.relatedTarget)) {
                     focused = false;
@@ -3101,7 +3152,13 @@ const recognitionMotion = (() => {
                 }
             });
             listen(grid, 'keydown', event => {
-                if (event.target !== grid || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+                if (event.target !== grid) return;
+                if (inlineControls && autoCycle && (event.key === ' ' || event.key === 'Enter')) {
+                    event.preventDefault();
+                    togglePlayback();
+                    return;
+                }
+                if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
                 event.preventDefault();
                 manual(['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1);
             });
@@ -3150,7 +3207,7 @@ const recognitionMotion = (() => {
                     restoreAttr(card, 'aria-hidden', state.aria);
                     restoreAttr(card, 'tabindex', state.tabindex);
                 }
-                grid.classList.remove('recognition-motion', 'recognition-' + mode);
+                grid.classList.remove('recognition-motion', 'recognition-' + mode, 'recognition-has-inline-controls', 'recognition-user-paused');
                 grid.style.removeProperty('--recognition-duration');
                 if (addedTab) grid.removeAttribute('tabindex');
                 if (addedLabel) grid.removeAttribute('aria-label');
@@ -3353,3 +3410,102 @@ document.addEventListener('DOMContentLoaded', () => {
 /* =====================================================
    END OF BLUE HEART PORTFOLIO SCRIPT
 ===================================================== */
+
+/* =====================================================
+   LIQUID GLASS POINTER REFLECTION
+   Delegate to portfolio content cards, including JSON-rendered cards.
+   Never write a transform, animation or carousel state.
+===================================================== */
+(() => {
+    const cardSelector = [
+        '.cert-card',
+        '.experience-card',
+        '.skill-card',
+        '.project-card:not(.project-modal-card)',
+        '.repo-card',
+        '.detail-row',
+        '.skill-meter-grid',
+        '.profile-details',
+        '.float-card',
+        '.topbar',
+        '.topbar nav.open',
+        '.contact-email-card',
+        '.linkedin-network-card',
+        '.whatsapp-chat-card',
+        '.github-terminal-card',
+        '.project-detail-dialog[open]',
+        'button:not(.recognition-prev):not(.recognition-next)',
+        'a.button',
+        '.nav-link',
+        '.top-cta',
+        '.hero-socials a',
+        '.archive-back',
+        '.contact-email-fallback',
+        '.linkedin-network-fallback',
+        '.whatsapp-chat-fallback',
+        '.github-terminal-fallback',
+        '.text-link',
+        '.back-top',
+        '.repo-card-top > a'
+    ].join(', ');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let activeCard = null;
+    let frame = 0;
+    let mouseX = 0;
+    let mouseY = 0;
+
+    function clearReflection() {
+        if (frame) window.cancelAnimationFrame(frame);
+        frame = 0;
+        if (activeCard) {
+            activeCard.style.removeProperty('--glass-x');
+            activeCard.style.removeProperty('--glass-y');
+        }
+        activeCard = null;
+    }
+
+    function paintReflection() {
+        frame = 0;
+        const card = activeCard;
+        if (!card || !card.isConnected || card.dataset.motionHidden === 'true') {
+            clearReflection();
+            return;
+        }
+        const rect = card.getBoundingClientRect();
+        // Stay accurate if the existing carousel moves/replaces the current card.
+        if (mouseX < rect.left || mouseX > rect.right ||
+            mouseY < rect.top || mouseY > rect.bottom) {
+            clearReflection();
+            return;
+        }
+        card.style.setProperty('--glass-x', (mouseX - rect.left) + 'px');
+        card.style.setProperty('--glass-y', (mouseY - rect.top) + 'px');
+    }
+
+    document.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse' || reduced.matches) return;
+        const card = event.target.closest?.(cardSelector);
+        if (!card || card.dataset.motionHidden === 'true') {
+            if (activeCard) clearReflection();
+            return;
+        }
+        if (card !== activeCard) {
+            clearReflection();
+            activeCard = card;
+        }
+        mouseX = event.clientX;
+        mouseY = event.clientY;
+        if (!frame) frame = window.requestAnimationFrame(paintReflection);
+    }, { passive: true });
+
+    document.addEventListener('pointerout', event => {
+        if (activeCard && activeCard.contains(event.target) &&
+            !activeCard.contains(event.relatedTarget)) clearReflection();
+    }, { passive: true });
+
+    window.addEventListener('blur', clearReflection);
+    window.addEventListener('scroll', clearReflection, { passive: true });
+    reduced.addEventListener?.('change', event => {
+        if (event.matches) clearReflection();
+    });
+})();

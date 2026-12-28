@@ -106,6 +106,16 @@
   }
   .game::after{position:absolute;content:"";width:240px;height:240px;border:1px solid var(--line);border-radius:50%;right:-140px;top:-130px;pointer-events:none;box-shadow:0 0 0 22px rgba(var(--accent-rgb),.025),0 0 0 44px rgba(var(--accent-rgb),.018)}
   .game-heading{display:flex;align-items:center;gap:13px;margin-bottom:19px}
+  .game-heading>div:nth-child(2){flex:1;min-width:0}
+  .sound-toggle{
+    flex:none;width:44px;height:44px;display:grid;place-items:center;
+    border-radius:12px;border:1px solid var(--line);
+    background:rgba(var(--accent-rgb),.09);color:var(--accent);
+    font-size:17px;cursor:pointer;touch-action:manipulation;
+  }
+  .sound-toggle:hover{background:rgba(var(--accent-rgb),.18)}
+  .sound-toggle[aria-pressed="false"]{color:var(--muted)}
+  .sound-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .launch-icon{width:49px;height:49px;display:grid;place-items:center;flex:none;border-radius:15px;background:rgba(var(--accent-rgb),.11);border:1px solid var(--line);color:var(--accent);font-size:25px}
   h2{margin:0 0 4px;font-size:22px;letter-spacing:-.04em}
   .game-sub{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
@@ -194,6 +204,7 @@
     <div class="game-heading">
       <div class="launch-icon" aria-hidden="true"><span class="icon" aria-hidden="true"><i class="fa-solid fa-gamepad"></i><span class="icon-fallback">✦</span></span></div>
       <div><h2 id="game-title">Launch Lab</h2><p class="game-sub">Catch the glowing sparks before time runs out.</p></div>
+      <button type="button" class="sound-toggle" id="soundToggle" aria-label="Game sound" aria-pressed="true" title="Mute game sound"><span class="icon" aria-hidden="true"><i id="soundIcon" class="fa-solid fa-volume-high"></i><span id="soundIconFallback" class="icon-fallback">♪</span></span></button>
     </div>
     <div class="stats">
       <div class="stat"><span>Score</span><strong id="score" class="count">0</strong></div>
@@ -273,6 +284,80 @@
   bestView.textContent = best;
   let score=0, streak=0, target=-1, deadline=0, nextMove=0, running=false, raf=0;
 
+  // Replace these MP3 files in asset/sounds/ without editing the game code.
+  // Launch Lab is a spark-catching game, so collision.mp3 is the wrong-tile cue.
+  const audioBase = new URL('../asset/sounds/', document.baseURI);
+  const soundStorageKey = 'blue-heart-launch-lab-sound';
+  const soundToggle = document.getElementById('soundToggle');
+  const soundIcon = document.getElementById('soundIcon');
+  const soundIconFallback = document.getElementById('soundIconFallback');
+  let soundEnabled = true;
+  try { soundEnabled = localStorage.getItem(soundStorageKey) !== 'off'; } catch (_) {}
+  const audioTracks = {};
+  const unavailable = new Set();
+  const soundFiles = Object.freeze({
+    bgm: 'bg-music.mp3',
+    start: 'game-start.mp3',
+    score: 'score.mp3',
+    miss: 'collision.mp3',
+    end: 'game-over.mp3',
+    click: 'click.mp3'
+  });
+  function audioTrack(name){
+    if(unavailable.has(name)) return null;
+    if(!audioTracks[name]){
+      const track = new Audio(new URL(soundFiles[name], audioBase).href);
+      track.preload = 'auto';
+      track.loop = name === 'bgm';
+      track.volume = name === 'bgm' ? .23 : .62;
+      track.addEventListener('error',()=>unavailable.add(name),{once:true});
+      audioTracks[name]=track;
+    }
+    return audioTracks[name];
+  }
+  function playAudio(name, restart=true){
+    if(!soundEnabled || document.hidden) return;
+    try {
+      const track=audioTrack(name);
+      if(!track) return;
+      if(restart){ try{track.currentTime=0}catch(_){} }
+      const result=track.play();
+      // A blocked/missing audio asset must never interrupt gameplay.
+      result?.catch(()=>{});
+    } catch (_) {}
+  }
+  function stopAudio(name, reset=false){
+    const track=audioTracks[name];
+    if(!track)return;
+    track.pause();
+    if(reset){ try{track.currentTime=0}catch(_){} }
+  }
+  function stopAllAudio(){
+    Object.keys(audioTracks).forEach(name=>stopAudio(name,true));
+  }
+  function updateSoundControl(){
+    soundToggle.setAttribute('aria-pressed',String(soundEnabled));
+    soundToggle.title=soundEnabled?'Mute game sound':'Unmute game sound';
+    soundIcon.className='fa-solid '+(soundEnabled?'fa-volume-high':'fa-volume-xmark');
+    soundIconFallback.textContent=soundEnabled?'♪':'×';
+  }
+  soundToggle.addEventListener('click',()=>{
+    soundEnabled=!soundEnabled;
+    try{localStorage.setItem(soundStorageKey,soundEnabled?'on':'off')}catch(_){}
+    updateSoundControl();
+    if(!soundEnabled){stopAllAudio();return}
+    playAudio('click');
+    if(running && performance.now()<deadline)playAudio('bgm',false);
+  });
+  updateSoundControl();
+  // Load assets in advance when enabled; playback still starts only on user gesture.
+  if(soundEnabled) Object.keys(soundFiles).forEach(name=>{try{audioTrack(name)}catch(_){}});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){Object.keys(audioTracks).forEach(name=>stopAudio(name));}
+    else if(running && performance.now()<deadline){playAudio('bgm',false);}
+  });
+  window.addEventListener('pagehide',stopAllAudio);
+
   function status(text){feedback.textContent=text}
   function showTarget(index){
     target=index;
@@ -304,6 +389,7 @@
       streak++;
       const points=1+Math.min(3,Math.floor((streak-1)/4));
       score+=points;
+      playAudio('score');
       showScore();
       chooseTarget();
       flash(tiles[index],'hit');
@@ -312,12 +398,15 @@
       streak=0;
       showScore();
       flash(tiles[index],'miss');
+      playAudio('miss');
       status('Oops! Catch the glowing spark.');
     }
   }
   function finish(){
     if(!running) return;
     running=false;
+    stopAllAudio();
+    playAudio('end');
     cancelAnimationFrame(raf);
     showTarget(-1);
     tiles.forEach(tile=>tile.disabled=true);
@@ -347,7 +436,10 @@
   }
   function begin(){
     cancelAnimationFrame(raf);
+    stopAllAudio();
     running=true;score=0;streak=0;
+    playAudio('bgm');
+    playAudio('start');
     showScore();
     tiles.forEach(tile=>tile.disabled=false);
     timeView.textContent='30s';fill.style.width='100%';

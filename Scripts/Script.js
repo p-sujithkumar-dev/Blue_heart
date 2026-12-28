@@ -3133,6 +3133,37 @@ const recognitionMotion = (() => {
                     }
                 });
             }
+            // Touch swipe: use the same navigation path as the arrow buttons.
+            let swipe = null;
+            let suppressSwipeClickUntil = 0;
+            listen(grid, 'touchstart', event => {
+                swipe = event.touches.length === 1 ? {
+                    id: event.touches[0].identifier,
+                    x: event.touches[0].clientX,
+                    y: event.touches[0].clientY
+                } : null;
+                if (swipe) suppressSwipeClickUntil = 0;
+            }, { passive: true });
+            listen(grid, 'touchend', event => {
+                if (!swipe) return;
+                const start = swipe;
+                swipe = null;
+                const touch = Array.from(event.changedTouches).find(t => t.identifier === start.id);
+                if (!touch || event.touches.length) return;
+                const dx = touch.clientX - start.x;
+                const dy = touch.clientY - start.y;
+                if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+                suppressSwipeClickUntil = performance.now() + 500;
+                if (event.cancelable) event.preventDefault();
+                manual(dx < 0 ? 1 : -1);
+            }, { passive: false });
+            listen(grid, 'touchcancel', () => { swipe = null; }, { passive: true });
+            listen(grid, 'click', event => {
+                if (event.detail !== 0 && performance.now() < suppressSwipeClickUntil) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                }
+            }, true);
             listen(grid, 'pointerdown', () => { pointerHeld = true; });
             const release = () => {
                 if (!pointerHeld) return;

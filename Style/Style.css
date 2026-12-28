@@ -5968,3 +5968,14 @@ html[data-theme="light"] body .project-detail-dialog {
   .hero-visual > :is(.float-code, .float-stack) strong { font-size: 12px; }
   .hero-visual > :is(.float-code, .float-stack) small { font-size: 9px; }
 }
+
+/* Mobile carousel swipe: preserve vertical scrolling and pinch zoom. */
+.recognition-motion.recognition-has-inline-controls {
+  touch-action: pan-y pinch-zoom;
+}
+@media (hover: none) and (pointer: coarse) {
+  .recognition-has-inline-controls .recognition-controls-inline > .project-scroll-control:not(:focus-visible) {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
